@@ -5,15 +5,16 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Calorie tracker</title>
 <meta name="description" content="Daily calorie tracker with Bulgarian and European foods, recipes, weight log and goals.">
-<meta name="theme-color" content="#141414">
+<meta name="theme-color" content="#0a2342">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121314);--card:light-dark(#f4f4f2,#1d1f21);--line:light-dark(#e2e2de,#2c2f32);--ink:light-dark(#141414,#f1f1ee);--mute:light-dark(#62625e,#a2a39f);--acc:light-dark(#2b2bd6,#8f8fff);--g:#1d9a50;--y:#f0bd1c;--r:#d7352a}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* Deep ocean theme: always dark, so light-dark() below picks its second (bright) value */
+:root{color-scheme:dark;--bg:#0a2342;--card:#12345a;--line:#21507c;--ink:#eef5fc;--mute:#a3b8cd;--acc:#9aa6ff;--g:#1d9a50;--y:#f0bd1c;--r:#d7352a}
+
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
@@ -78,7 +79,7 @@ label{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}
 :root{--gt:light-dark(#178a45,#3ccf78);--yt:light-dark(#a87d00,#f5c93a);--rt:light-dark(#c92e23,#ff6b5e)}
 .pk{display:inline;padding:0!important;background:none;font:800 17px Archivo,sans-serif;white-space:nowrap}.pk.g,.mini div.g{color:var(--gt)}.pk.y,.mini div.y{color:var(--yt)}.pk.r,.mini div.r{color:var(--rt)}
 .mini div.g,.mini div.y,.mini div.r{background:var(--bg);border:1.5px solid var(--line)}
-:root{--t-Side:light-dark(#8b3fd1,#c79bff);--t-Drink:light-dark(#6b6b6b,#a8a8a8);--t-Ingredient:light-dark(#6b6b6b,#a8a8a8);--t-Breakfast:light-dark(#1683b3,#4cc0ef);--t-Main:light-dark(#3f46d1,#9599ff);--t-Salad:light-dark(#0b8278,#2fd1c1);--t-Soup:light-dark(#d2600f,#ff9a4d);--t-Dessert:light-dark(#c8337f,#ff7ab8);--t-Snack:light-dark(#566275,#a3adbd)}
+:root{--t-Side:light-dark(#8b3fd1,#c79bff);--t-Drink:light-dark(#6b6b6b,#b4c3d3);--t-Ingredient:light-dark(#6b6b6b,#b4c3d3);--t-Breakfast:light-dark(#1683b3,#4cc0ef);--t-Main:light-dark(#3f46d1,#9599ff);--t-Salad:light-dark(#0b8278,#2fd1c1);--t-Soup:light-dark(#d2600f,#ff9a4d);--t-Dessert:light-dark(#c8337f,#ff7ab8);--t-Snack:light-dark(#566275,#a3adbd)}
 .ty{color:var(--tc);font-weight:700;white-space:nowrap}.ty::before{content:'';display:inline-block;width:9px;height:9px;border-radius:50%;background:currentColor;margin-right:5px;vertical-align:1px}
 .chip .ty{color:inherit}.chip .ty::before{background:var(--tc)}
 .kc:has(.pk.g) small{color:var(--gt)}.kc:has(.pk.y) small{color:var(--yt)}.kc:has(.pk.r) small{color:var(--rt)}

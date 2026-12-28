@@ -1,6 +1,6 @@
 // Offline support: app files cache-first, fonts cached as they load.
 // Bump VERSION whenever index.html changes so phones pick up the update.
-const VERSION = 'v1';
+const VERSION = 'v2';
 const CACHE = 'calorie-tracker-' + VERSION;
 const APP = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'];
 
