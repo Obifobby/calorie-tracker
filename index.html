@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Calorie tracker</title>
+<meta name="description" content="Daily calorie tracker with Bulgarian and European foods, recipes, weight log and goals.">
+<meta name="theme-color" content="#141414">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121314);--card:light-dark(#f4f4f2,#1d1f21);--line:light-dark(#e2e2de,#2c2f32);--ink:light-dark(#141414,#f1f1ee);--mute:light-dark(#62625e,#a2a39f);--acc:light-dark(#2b2bd6,#8f8fff);--g:#1d9a50;--y:#f0bd1c;--r:#d7352a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
+h1,h2,h3,.num{font-family:Archivo,Inter,sans-serif;margin:0}
+h2{font-size:24px;line-height:1.1;font-weight:800}
+h3{font-size:17px;font-weight:700}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input,select,textarea{font-size:16px;background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;width:100%}
+textarea{min-height:90px;resize:vertical}
+input[type=checkbox]{width:22px;height:22px;min-height:22px;flex:none;accent-color:var(--acc);padding:0}
+label{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}
+.wrap{max-width:860px;margin:0 auto;padding:0 16px}
+.top{height:36px;display:flex;align-items:center;gap:8px;padding:0 12px;font-size:14px;font-weight:600}
+.top b{font-family:Archivo;font-weight:800;font-size:15px}
+.btn{min-height:44px;padding:0 18px;border-radius:12px;background:var(--ink);color:var(--bg);font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn.ghost{background:var(--card);color:var(--ink)}
+.btn.small{min-height:36px;padding:0 12px;font-size:14px}
+.btn:disabled{opacity:.5}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0 8px;scrollbar-width:none}
+.chip{flex:none;min-height:38px;padding:0 14px;border-radius:99px;background:var(--card);font-size:14px;font-weight:500}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.mute{color:var(--mute)}
+.small{font-size:14px}
+.row{display:flex;align-items:center;gap:12px}
+.sp{flex:1}
+/* hero */
+.hero{--hb:var(--card);--hi:var(--ink);--sc:var(--gt);background:var(--hb);color:var(--hi)}
+.hero.y{--sc:var(--yt)}.hero.r{--sc:var(--rt)}.hero.e{--sc:var(--ink)}
+.hero .big,.hero .msg{color:var(--sc);transition:color .4s}
+.hero .wrap{padding-top:14px;padding-bottom:22px}
+.dnav{display:flex;align-items:center;gap:8px}
+.dnav button{width:44px;height:44px;border-radius:12px;background:color-mix(in srgb,var(--hi) 14%,transparent);font-size:20px;color:var(--hi)}
+.dnav .d{flex:1;text-align:center;font-weight:600}
+.big{font-size:clamp(56px,16vw,96px);line-height:1;font-weight:800;letter-spacing:-.02em;margin-top:18px}
+.big small{font-size:22px;font-weight:700;letter-spacing:0;opacity:.8}
+.msg{font-size:18px;font-weight:600;margin-top:6px}
+.bar{position:relative;height:18px;border-radius:9px;background:color-mix(in srgb,var(--hi) 20%,transparent);margin-top:20px;overflow:hidden}
+.bar i{position:absolute;inset:0 auto 0 0;background:var(--sc);border-radius:9px;transition:width .4s}
+.bar u{position:absolute;top:-4px;bottom:-4px;width:3px;background:var(--hb);outline:2px solid var(--hi)}
+.scale{display:flex;justify-content:space-between;font-size:13px;opacity:.85;margin-top:6px}
+.macros{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:18px}
+.macros div{background:color-mix(in srgb,var(--hi) 12%,transparent);border-radius:12px;padding:10px 12px}
+.macros b{display:block;font:800 22px Archivo}
+.macros span{font-size:13px;opacity:.85}
+/* meals */
+.meal{border-bottom:1px solid var(--line);padding:18px 0}
+.meal header{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.ent{display:flex;align-items:center;gap:10px;padding:8px 0;min-height:52px}
+.ent .n{flex:1}
+.ent .n div{font-weight:500}
+.ent .k{font-weight:700;font-family:Archivo;white-space:nowrap}
+.ix{width:40px;height:40px;border-radius:10px;color:var(--mute);font-size:18px;flex:none}
+.ix:hover{background:var(--card)}
+/* lists */
+.list{display:grid;gap:2px}
+.item{display:flex;align-items:center;gap:12px;text-align:left;width:100%;padding:12px 10px;border-radius:12px;min-height:56px}
+.item:hover{background:var(--card)}
+.item .n{flex:1}
+.item .n div{font-weight:600}
+:root{--gt:light-dark(#178a45,#3ccf78);--yt:light-dark(#a87d00,#f5c93a);--rt:light-dark(#c92e23,#ff6b5e)}
+.pk{display:inline;padding:0!important;background:none;font:800 17px Archivo,sans-serif;white-space:nowrap}.pk.g,.mini div.g{color:var(--gt)}.pk.y,.mini div.y{color:var(--yt)}.pk.r,.mini div.r{color:var(--rt)}
+.mini div.g,.mini div.y,.mini div.r{background:var(--bg);border:1.5px solid var(--line)}
+:root{--t-Side:light-dark(#8b3fd1,#c79bff);--t-Drink:light-dark(#6b6b6b,#a8a8a8);--t-Ingredient:light-dark(#6b6b6b,#a8a8a8);--t-Breakfast:light-dark(#1683b3,#4cc0ef);--t-Main:light-dark(#3f46d1,#9599ff);--t-Salad:light-dark(#0b8278,#2fd1c1);--t-Soup:light-dark(#d2600f,#ff9a4d);--t-Dessert:light-dark(#c8337f,#ff7ab8);--t-Snack:light-dark(#566275,#a3adbd)}
+.ty{color:var(--tc);font-weight:700;white-space:nowrap}.ty::before{content:'';display:inline-block;width:9px;height:9px;border-radius:50%;background:currentColor;margin-right:5px;vertical-align:1px}
+.chip .ty{color:inherit}.chip .ty::before{background:var(--tc)}
+.kc:has(.pk.g) small{color:var(--gt)}.kc:has(.pk.y) small{color:var(--yt)}.kc:has(.pk.r) small{color:var(--rt)}
+.tag{font-size:12px;padding:2px 8px;border-radius:99px;background:var(--card);color:var(--mute);margin-left:6px;font-weight:500;white-space:nowrap}
+.kc{font-family:Archivo;font-weight:700;text-align:right;white-space:nowrap}
+.kc small{display:block;font:400 12px Inter;color:var(--mute)}
+section.view{display:none}section.view.on{display:block}
+.vh{padding:22px 0 10px}
+.card{background:var(--card);border-radius:16px;padding:16px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.stats .card b{display:block;font:800 30px Archivo;line-height:1.1}
+.stats .card b.g{color:var(--gt)}.stats .card b.y{color:var(--yt)}.stats .card b.r{color:var(--rt)}
+.stats .card span{font-size:13px;color:var(--mute)}
+/* chart */
+.chart{display:flex;align-items:flex-end;gap:3px;height:200px;position:relative;margin-top:8px;border-bottom:1px solid var(--line)}
+.chart div{flex:1;border-radius:4px 4px 0 0;min-height:2px;position:relative}
+.chart .lim{position:absolute;left:0;right:0;border-top:2px dashed var(--ink);height:0;flex:none;border-radius:0;pointer-events:none}
+.chart .lim span{position:absolute;right:0;top:-22px;font-size:12px;background:var(--bg);padding:0 4px}
+.cx{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin-top:4px}
+.dot{width:12px;height:12px;border-radius:50%;flex:none}
+.sg{background:var(--g)}.sy{background:var(--y)}.sr{background:var(--r)}.se{background:var(--line)}
+/* sheet */
+.scrim{position:fixed;inset:0;background:rgb(0 0 0/.45);display:none;z-index:20;align-items:flex-end;justify-content:center}
+.scrim.on{display:flex}
+.sheet{background:var(--bg);width:100%;max-width:620px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:20px 18px 26px}
+@media(min-width:700px){.scrim{align-items:center}.sheet{border-radius:20px}}
+.live{font:800 40px Archivo;margin-top:10px}
+.live.pk{display:block;font-size:40px;transition:color .25s}
+.qs{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.mini{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px;text-align:center}
+.mini div{background:var(--card);border-radius:10px;padding:8px 4px;font-size:13px}
+.mini b{display:block;font:700 17px Archivo}
+/* nav */
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);z-index:10;padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0 10px;font-size:12px;color:var(--mute);text-decoration:none;font-weight:500}
+nav.tabs a svg{width:24px;height:24px}
+nav.tabs a[aria-current=page]{color:var(--ink);font-weight:700}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;z-index:30;display:none;max-width:90vw}
+.note{font-size:13px;color:var(--mute);margin-top:10px}
+.ing{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
+.ing .n{flex:1}
+.ing input{width:90px;flex:none}
+.empty{padding:28px 0;text-align:center;color:var(--mute)}
+.hist .item{cursor:pointer}
+#wchart text{font:12px Inter,sans-serif;fill:var(--mute)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top" style="padding-top:max(0px,env(safe-area-inset-top))"><b>Calorie tracker</b><span class="mute" id="sync">Loading…</span></header>
+
+<section class="view" id="v-today">
+  <div class="hero e" id="hero">
+    <div class="wrap">
+      <div class="dnav"><button id="prev" aria-label="Previous day">‹</button><div class="d" id="dlabel">Today</div><button id="next" aria-label="Next day">›</button></div>
+      <div class="big num" id="eaten">0 <small>kcal</small></div>
+      <div class="msg" id="msg">Nothing logged yet</div>
+      <div class="bar" aria-hidden="true"><i id="fill" style="width:0"></i><u id="mark"></u></div>
+      <div class="scale"><span>0</span><span id="limlabel">Limit 2000 kcal</span></div>
+      <div class="macros">
+        <div><b id="mp">0 g</b><span>Protein</span></div>
+        <div><b id="mc">0 g</b><span>Carbs</span></div>
+        <div><b id="mf">0 g</b><span>Fat</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="wrap" id="meals"></div>
+</section>
+
+<section class="view" id="v-add">
+  <div class="wrap">
+    <div class="vh"><h2>Add food</h2><p class="mute small" style="margin:4px 0 0">Search foods and recipes. Values are per 100 g and you choose the grams.</p></div>
+    <input id="q" type="search" placeholder="Search, e.g. sirene, баница, banana, rice" autocomplete="off" aria-label="Search foods">
+    <button class="btn ghost small" id="quick" style="margin:10px 0 2px">+ Quick add calories – just a number</button>
+    <div class="chips" id="fchips"></div>
+    <div class="list" id="results"></div>
+    <div class="row" style="flex-wrap:wrap;gap:8px;margin:14px 0 24px">
+      <button class="btn ghost small" id="newfood">+ Create custom food</button>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="v-history">
+  <div class="wrap">
+    <div class="vh"><h2 id="htitle">History</h2><p class="mute small" style="margin:4px 0 0" id="hsub"></p></div>
+    <div class="stats" id="stats"></div>
+    <div class="card" style="margin-top:12px">
+      <div class="row"><h3>Last 30 days</h3><span class="sp"></span><span class="small mute">kcal per day</span></div>
+      <div class="chart" id="chart"></div>
+      <div class="cx"><span id="cx0"></span><span>today</span></div>
+    </div>
+    <div class="card" style="margin-top:12px">
+      <div class="row" style="flex-wrap:wrap"><h3>Weight</h3><span class="sp"></span><span class="small mute" id="wsum"></span></div>
+      <div class="big num" id="wnow" style="font-size:44px;margin-top:6px">– <small>kg</small></div>
+      <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap">
+        <input id="wkg" type="number" inputmode="decimal" step="0.1" min="20" max="400" placeholder="kg" aria-label="Weight in kg" style="width:110px">
+        <input id="wdate" type="date" aria-label="Date of weigh-in" style="width:170px">
+        <button class="btn small" id="wadd" style="min-height:44px">Save weight</button>
+      </div>
+      <div class="chips" id="wrange" style="margin-top:8px"></div>
+      <svg id="wchart" width="100%" height="220" role="img" aria-label="Weight chart with trend line" style="display:block"></svg>
+      <p class="note" style="margin-top:4px">Dots are weigh-ins; the blue line is the 7-day average trend, which smooths out daily water swings. The dashed green line is your goal, set on the Limit tab.</p>
+      <details style="margin-top:8px"><summary class="small" style="cursor:pointer;min-height:32px">All weigh-ins</summary><div class="list" id="wlist"></div></details>
+    </div>
+    <div class="row" style="margin:20px 0 6px"><h3>Every day</h3><span class="sp"></span><button class="btn ghost small" id="csv">Copy as CSV</button></div>
+    <div class="list hist" id="days"></div>
+  </div>
+</section>
+
+<section class="view" id="v-recipes">
+  <div class="wrap">
+    <div class="vh row"><h2>Recipes</h2><span class="sp"></span><button class="btn small" id="newrec">+ New recipe</button></div>
+    <div class="row small" style="gap:14px;flex-wrap:wrap;margin:-4px 0 12px"><span class="mute">Per portion:</span><span class="row" style="gap:6px"><i class="dot sg"></i>under 250 kcal</span><span class="row" style="gap:6px"><i class="dot sy"></i>250–700 kcal</span><span class="row" style="gap:6px"><i class="dot sr"></i>over 700 kcal</span></div>
+    <input id="rq" type="search" placeholder="Search recipes" autocomplete="off" aria-label="Search recipes">
+    <div class="chips" id="rchips"></div>
+    <div class="list" id="rlist"></div>
+  </div>
+</section>
+
+<section class="view" id="v-goals">
+  <div class="wrap">
+    <div class="vh"><h2>Daily limit</h2><p class="mute small" style="margin:4px 0 0">Applies per day. Each day keeps the limit it was logged with, so history stays accurate if you change it.</p></div>
+    <div class="grid2">
+      <div class="card">
+        <label for="glim">Calorie limit per day (kcal)</label>
+        <input id="glim" type="number" inputmode="numeric" min="800" max="8000" step="10">
+        <label for="gtol">Yellow zone: up to this % over the limit</label>
+        <input id="gtol" type="number" inputmode="numeric" min="1" max="50" step="1">
+        <label for="gpro">Protein goal per day (g, optional)</label>
+        <input id="gpro" type="number" inputmode="numeric" min="0" max="400" step="5">
+        <div class="row small" style="margin-top:14px;gap:16px;flex-wrap:wrap">
+          <span class="row" style="gap:6px"><i class="dot sg"></i>At or under limit</span>
+          <span class="row" style="gap:6px"><i class="dot sy"></i>Slightly over</span>
+          <span class="row" style="gap:6px"><i class="dot sr"></i>Well over</span>
+        </div>
+        <p class="note" id="zones"></p>
+        <button class="btn" id="gsave" style="margin-top:12px;width:100%">Save limit</button>
+      </div>
+      <div class="card">
+        <h3>Weight goal</h3>
+        <p class="small mute" style="margin:4px 0 0">Set a target weight and pace. Your daily limit is worked out from your current weight (Mifflin–St Jeor formula, about 7,700 kcal per kg of body fat).</p>
+        <div class="grid2" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px">
+          <div><label for="csex">Sex</label><select id="csex"><option value="m">Male</option><option value="f">Female</option></select></div>
+          <div><label for="cage">Age</label><input id="cage" type="number" inputmode="numeric" placeholder="30"></div>
+          <div><label for="ccm">Height (cm)</label><input id="ccm" type="number" inputmode="numeric" placeholder="178"></div>
+          <div><label for="ckg">Current weight (kg)</label><input id="ckg" type="number" inputmode="decimal" step="0.1" placeholder="80"></div>
+          <div><label for="ctgt">Target weight (kg)</label><input id="ctgt" type="number" inputmode="decimal" step="0.1" placeholder="75"></div>
+          <div><label for="cpace">Pace</label><select id="cpace"><option value="0.25">0.25 kg/week – easy</option><option value="0.5" selected>0.5 kg/week – steady</option><option value="0.75">0.75 kg/week – firm</option><option value="1">1 kg/week – hard</option></select></div>
+        </div>
+        <label for="cact">Activity</label>
+        <select id="cact"><option value="1.2">Mostly sitting</option><option value="1.375" selected>Light exercise 1–3×/week</option><option value="1.55">Moderate 3–5×/week</option><option value="1.725">Hard 6–7×/week</option><option value="1.9">Very hard / physical job</option></select>
+        <p class="note" id="ckgnote"></p>
+        <div id="cout" class="live">–</div>
+        <div id="cplan" class="small" style="margin-top:4px"></div>
+        <label class="row" style="gap:10px;color:var(--ink);font-size:15px;margin-top:14px;cursor:pointer"><input id="cauto" type="checkbox" checked>Update my limit automatically when I log a new weight</label>
+        <button class="btn" id="cuse" style="width:100%;margin-top:12px">Set goal and daily limit</button>
+        <button class="btn ghost small" id="cclear" style="margin-top:8px" hidden>Remove goal</button>
+      </div>
+    </div>
+    <div class="card" style="margin-top:12px">
+      <h3>Your data</h3>
+      <p class="small mute" style="margin:4px 0 10px">Your log lives only on this phone. Save a backup file now and then – and before clearing browser data or changing phones.</p>
+      <p class="small" id="bnote" style="margin:0 0 10px"></p>
+      <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn" id="xsave">Save backup file</button><button class="btn ghost" id="xload">Restore from file</button><input type="file" id="xfile" accept=".json,application/json" hidden></div>
+      <details style="margin-top:12px"><summary class="small" style="cursor:pointer;min-height:32px">Import by pasting (from the Claude version’s “Copy all data”)</summary>
+        <textarea id="xpaste" placeholder="Paste your data here" style="margin-top:8px"></textarea>
+        <button class="btn ghost small" id="xpgo" style="margin-top:8px">Import pasted data</button></details>
+    </div>
+    <p class="note" id="storage"></p>
+  </div>
+</section>
+
+<nav class="tabs" aria-label="Sections">
+  <a href="#today" data-v="today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Today</a>
+  <a href="#add" data-v="add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>Add</a>
+  <a href="#history" data-v="history"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>History</a>
+  <a href="#recipes" data-v="recipes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 11h16a8 8 0 0 1-16 0ZM8 7c0-2 2-2 2-4M13 7c0-2 2-2 2-4"/></svg>Recipes</a>
+  <a href="#goals" data-v="goals"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>Limit</a>
+</nav>
+
+<div class="scrim" id="scrim"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+// ---------- Food database: per 100 g [name, category, kcal, protein, carbs, fat, typical portion g] ----------
+const F = [
+["Apple","Fruit",52,0.3,14,0.2,180],["Banana","Fruit",89,1.1,23,0.3,120],["Orange","Fruit",47,0.9,12,0.1,130],["Pear","Fruit",57,0.4,15,0.1,180],
+["Strawberries","Fruit",32,0.7,7.7,0.3,150],["Blueberries","Fruit",57,0.7,14,0.3,100],["Raspberries","Fruit",52,1.2,12,0.7,100],["Grapes","Fruit",69,0.7,18,0.2,100],
+["Pineapple","Fruit",50,0.5,13,0.1,150],["Mango","Fruit",60,0.8,15,0.4,200],["Watermelon","Fruit",30,0.6,7.6,0.2,300],["Kiwi","Fruit",61,1.1,15,0.5,75],
+["Peach","Fruit",39,0.9,10,0.3,150],["Avocado","Fruit",160,2,8.5,14.7,150],["Lemon","Fruit",29,1.1,9,0.3,60],["Dates, dried","Fruit",282,2.5,75,0.4,25],["Raisins","Fruit",299,3.1,79,0.5,30],
+["Tomato","Vegetables",18,0.9,3.9,0.2,120],["Cucumber","Vegetables",15,0.7,3.6,0.1,100],["Carrot","Vegetables",41,0.9,10,0.2,60],["Broccoli","Vegetables",34,2.8,7,0.4,100],
+["Spinach","Vegetables",23,2.9,3.6,0.4,50],["Lettuce","Vegetables",15,1.4,2.9,0.2,50],["Bell pepper","Vegetables",31,1,6,0.3,150],["Onion","Vegetables",40,1.1,9.3,0.1,110],
+["Garlic","Vegetables",149,6.4,33,0.5,3],["Potato, boiled","Vegetables",87,1.9,20,0.1,200],["Sweet potato, baked","Vegetables",90,2,21,0.2,200],["Zucchini","Vegetables",17,1.2,3.1,0.3,200],
+["Mushrooms","Vegetables",22,3.1,3.3,0.3,100],["Cauliflower","Vegetables",25,1.9,5,0.3,100],["Green beans","Vegetables",31,1.8,7,0.2,100],["Peas","Vegetables",81,5.4,14,0.4,80],
+["Sweetcorn","Vegetables",86,3.3,19,1.4,80],["Cabbage","Vegetables",25,1.3,5.8,0.1,100],["Eggplant","Vegetables",25,1,6,0.2,200],["Pumpkin","Vegetables",26,1,6.5,0.1,200],
+["Beetroot","Vegetables",43,1.6,10,0.2,80],["Olives","Vegetables",115,0.8,6,10.7,30],["French fries","Vegetables",312,3.4,41,15,150],
+["White rice, cooked","Grains",130,2.7,28,0.3,180],["Brown rice, cooked","Grains",112,2.3,24,0.8,180],["Rice, uncooked","Grains",360,6.6,79,0.6,75],["Pasta, cooked","Grains",158,5.8,31,0.9,200],
+["Pasta, dry","Grains",371,13,75,1.5,80],["Egg noodles, cooked","Grains",138,4.5,25,2.1,200],["Oats","Grains",389,16.9,66,6.9,50],["White bread","Grains",265,9,49,3.2,30],
+["Wholemeal bread","Grains",247,13,41,3.4,35],["Bagel","Grains",250,10,49,1.5,100],["Wheat tortilla","Grains",312,8,52,8,60],["Couscous, cooked","Grains",112,3.8,23,0.2,150],
+["Quinoa, cooked","Grains",120,4.4,21,1.9,150],["Bulgur, cooked","Grains",83,3.1,19,0.2,150],["Cornflakes","Grains",357,7.5,84,0.4,30],["Muesli","Grains",367,10,66,6,45],
+["Rice cakes","Grains",387,8,82,2.8,9],["Croissant","Grains",406,8.2,46,21,60],
+["Egg","Dairy & eggs",143,12.6,0.7,9.5,50],["Egg white","Dairy & eggs",52,10.9,0.7,0.2,33],["Milk, whole 3.5%","Dairy & eggs",64,3.3,4.8,3.6,250],["Milk, semi-skimmed 1.5%","Dairy & eggs",46,3.4,4.8,1.5,250],
+["Milk, skimmed","Dairy & eggs",34,3.4,5,0.1,250],["Greek yogurt, full fat","Dairy & eggs",97,9,3.9,5,170],["Greek yogurt, 0%","Dairy & eggs",59,10,3.6,0.4,170],["Natural yogurt","Dairy & eggs",61,3.5,4.7,3.3,150],
+["Skyr","Dairy & eggs",63,11,4,0.2,150],["Cottage cheese","Dairy & eggs",98,11,3.4,4.3,100],["Cheddar","Dairy & eggs",403,25,1.3,33,30],["Gouda","Dairy & eggs",356,25,2.2,27,30],
+["Mozzarella, fresh","Dairy & eggs",254,18,2.5,19,125],["Feta","Dairy & eggs",264,14,4,21,30],["Parmesan","Dairy & eggs",431,38,4.1,29,10],["Halloumi","Dairy & eggs",321,21,2,25,50],
+["Ricotta","Dairy & eggs",174,11,3,13,50],["Cream cheese","Dairy & eggs",342,6,4,34,20],["Butter","Dairy & eggs",717,0.9,0.1,81,10],["Cream, 35%","Dairy & eggs",340,2,3,36,30],["Sour cream","Dairy & eggs",198,2.4,4.6,19,30],
+["Chicken breast, cooked","Meat & fish",165,31,0,3.6,150],["Chicken breast, raw","Meat & fish",120,22.5,0,2.6,170],["Chicken thigh, cooked","Meat & fish",209,26,0,10.9,120],["Turkey breast, cooked","Meat & fish",135,30,0,1,120],
+["Beef mince 5% fat, raw","Meat & fish",137,21,0,5,125],["Beef mince 20% fat, raw","Meat & fish",254,17,0,20,125],["Beef steak, cooked","Meat & fish",244,27,0,15,200],["Pork tenderloin, cooked","Meat & fish",143,26,0,3.5,150],
+["Pork chop, cooked","Meat & fish",231,26,0,14,150],["Lamb, cooked","Meat & fish",294,25,0,21,150],["Bacon, cooked","Meat & fish",541,37,1.4,42,10],["Ham, sliced","Meat & fish",145,21,1.5,6,20],
+["Salami","Meat & fish",407,22,1.6,34,10],["Pork sausage","Meat & fish",290,14,2,25,60],["Salmon, cooked","Meat & fish",206,22,0,12,130],["Salmon, raw","Meat & fish",208,20,0,13,130],
+["Tuna in water, drained","Meat & fish",116,26,0,0.8,120],["Tuna in oil, drained","Meat & fish",198,29,0,8.2,120],["Cod, cooked","Meat & fish",105,23,0,0.9,150],["Shrimp, cooked","Meat & fish",99,24,0.2,0.3,100],
+["Mackerel","Meat & fish",205,19,0,14,100],["Sardines in oil","Meat & fish",208,25,0,11,90],
+["Chickpeas, cooked","Legumes & tofu",164,8.9,27,2.6,120],["Lentils, cooked","Legumes & tofu",116,9,20,0.4,150],["Black beans, cooked","Legumes & tofu",132,8.9,24,0.5,120],["Kidney beans, cooked","Legumes & tofu",127,8.7,23,0.5,120],
+["Baked beans","Legumes & tofu",78,4.7,13,0.4,200],["Tofu, firm","Legumes & tofu",144,15.8,2.8,8.7,100],["Tempeh","Legumes & tofu",192,20,7.6,11,100],["Edamame","Legumes & tofu",121,11.9,8.9,5.2,80],["Hummus","Legumes & tofu",166,7.9,14,9.6,50],
+["Almonds","Nuts & seeds",579,21,22,50,30],["Walnuts","Nuts & seeds",654,15,14,65,30],["Peanuts","Nuts & seeds",567,26,16,49,30],["Cashews","Nuts & seeds",553,18,30,44,30],
+["Hazelnuts","Nuts & seeds",628,15,17,61,30],["Pistachios","Nuts & seeds",562,20,28,45,30],["Sunflower seeds","Nuts & seeds",584,21,20,51,20],["Chia seeds","Nuts & seeds",486,17,42,31,15],
+["Flaxseed","Nuts & seeds",534,18,29,42,10],["Peanut butter","Nuts & seeds",588,25,20,50,15],
+["Olive oil","Oils & sauces",884,0,0,100,10],["Sunflower oil","Oils & sauces",884,0,0,100,10],["Mayonnaise","Oils & sauces",680,1,0.6,75,15],["Ketchup","Oils & sauces",112,1.3,26,0.2,15],
+["Mustard","Oils & sauces",66,4,5.8,3.3,10],["Soy sauce","Oils & sauces",53,8.1,4.9,0.6,10],["Pesto","Oils & sauces",418,5,6,41,20],["Tomato passata","Oils & sauces",29,1.4,5,0.2,100],
+["Coconut milk, canned","Oils & sauces",197,2,2.8,21,100],["Balsamic vinegar","Oils & sauces",88,0.5,17,0,10],["Honey","Oils & sauces",304,0.3,82,0,20],["Sugar","Oils & sauces",387,0,100,0,4],
+["Jam","Oils & sauces",278,0.4,69,0.1,20],["Maple syrup","Oils & sauces",260,0,67,0,20],["Hazelnut chocolate spread","Oils & sauces",539,6.3,57,31,15],
+["Dark chocolate 70%","Snacks & sweets",598,7.8,46,43,20],["Milk chocolate","Snacks & sweets",535,7.7,59,30,20],["Potato crisps","Snacks & sweets",536,7,53,35,30],["Popcorn, plain","Snacks & sweets",387,13,78,4.5,25],
+["Digestive biscuit","Snacks & sweets",471,7,66,21,15],["Vanilla ice cream","Snacks & sweets",207,3.5,24,11,100],["Granola bar","Snacks & sweets",471,10,64,20,25],["Doughnut","Snacks & sweets",452,4.9,51,25,60],
+["Pretzels","Snacks & sweets",380,10,80,3,30],["Gummy sweets","Snacks & sweets",343,6.9,77,0,25],["Pizza margherita","Snacks & sweets",254,11,31,9.8,300],
+["Coffee, black","Drinks",1,0.1,0,0,250],["Caffe latte","Drinks",56,3.2,4.6,2.8,300],["Orange juice","Drinks",45,0.7,10.4,0.2,250],["Apple juice","Drinks",46,0.1,11,0.1,250],
+["Cola","Drinks",42,0,10.6,0,330],["Beer","Drinks",43,0.5,3.6,0,500],["Red wine","Drinks",85,0.1,2.6,0,150],["White wine","Drinks",82,0.1,2.6,0,150],
+["Oat drink","Drinks",46,1,6.6,1.5,250],["Almond drink, unsweetened","Drinks",13,0.4,0.3,1.1,250],["Whey protein powder","Drinks",400,80,8,6,30],
+["Pork shoulder, raw","Meat & fish",186,17,0,13,150],["Mixed mince pork & beef, raw","Meat & fish",260,17,0,21,125],["White beans, cooked","Legumes & tofu",139,9.7,25,0.4,150],
+["Wheat flour","Grains",364,10,76,1,30],["Filo pastry","Grains",299,7,61,2.8,50],["Rye bread","Grains",259,8.5,48,3.3,35],["Sauerkraut","Vegetables",19,0.9,4.3,0.1,100],
+["Sirene – white brine cheese (сирене)","Bulgarian",264,17,1,21,50],["Kashkaval – yellow cheese (кашкавал)","Bulgarian",370,25,1.5,29,30],
+["Kiselo mlyako 3.6% – yogurt (кисело мляко)","Bulgarian",63,3.3,4,3.6,200],["Kiselo mlyako 2% – yogurt (кисело мляко)","Bulgarian",50,3.3,4,2,200],
+["Ayran (айрян)","Bulgarian",30,1.6,2,1.8,250],["Boza (боза)","Bulgarian",90,0.7,21,0.3,250],["Lyutenitsa (лютеница)","Bulgarian",90,1.8,13,3.5,30],
+["Kyopolou – eggplant spread (кьопоолу)","Bulgarian",110,1.3,8,8,50],["Lukanka (луканка)","Bulgarian",420,26,1.5,35,20],["Sudzhuk (суджук)","Bulgarian",430,24,1,37,20],
+["Pastarma (пастърма)","Bulgarian",250,40,1,9,20],["Kebapche, grilled (кебапче)","Bulgarian",260,17,2,21,75],["Kyufte, grilled (кюфте)","Bulgarian",250,17,5,18,70],
+["Banitsa with sirene (баница)","Bulgarian",290,10,26,17,150],["Tikvenik – pumpkin banitsa (тиквеник)","Bulgarian",260,4,38,10,150],["Mekitsa (мекица)","Bulgarian",330,7,40,16,80],
+["Tutmanik (тутманик)","Bulgarian",290,9,38,11,100],["Kifla (кифла)","Bulgarian",330,8,50,11,70],["Dobrudzha bread (добруджански хляб)","Bulgarian",240,8,48,1.5,50],
+["Princesa – toast with mince (принцеса)","Bulgarian",260,12,24,13,120],["Duner – chicken wrap (дюнер)","Bulgarian",220,12,22,9,350],
+["Shopska salata (шопска салата)","Bulgarian",95,4,4.5,7,250],["Snezhanka salad (снежанка)","Bulgarian",75,3.8,4,5,200],["Tarator – cold yogurt soup (таратор)","Bulgarian",45,1.9,2.6,3.1,300],
+["Bob chorba – bean soup (боб чорба)","Bulgarian",70,4.2,10,1.6,350],["Shkembe chorba (шкембе чорба)","Bulgarian",65,6,2,3.7,350],["Supa topcheta – meatball soup (супа топчета)","Bulgarian",55,3.5,5,2.2,350],
+["Pileshka supa – chicken soup (пилешка супа)","Bulgarian",40,3,3,1.8,350],["Kavarma (каварма)","Bulgarian",160,13,4,10,300],["Musaka (мусака)","Bulgarian",140,7,9,8.5,300],
+["Sarmi – stuffed vine leaves (сарми)","Bulgarian",160,7,13,9,200],["Gyuvech – meat & vegetable stew (гювеч)","Bulgarian",110,7,7,6,300],["Palneni chushki – stuffed peppers (пълнени чушки)","Bulgarian",120,6,10,6,300],
+["Mish-mash (миш-маш)","Bulgarian",120,7,4,9,200],["Pile s oriz – chicken with rice (пиле с ориз)","Bulgarian",165,11,15,7,300],["Kozunak (козунак)","Bulgarian",360,8,55,12,60],
+["Baklava (баклава)","Bulgarian",430,6,50,24,60],["Halva, tahini (халва)","Bulgarian",520,12,55,30,30],["Rakia 40% (ракия)","Bulgarian",231,0,0,0,50],
+["Wiener Schnitzel, pork","European",250,18,13,14,180],["Goulash stew","European",140,13,5,7.5,300],["Lasagne","European",140,8,12,7,350],["Spaghetti carbonara","European",240,10,25,11,350],
+["Paella","European",160,8,20,5,350],["Tortilla española","European",180,6,12,12,150],["Gazpacho","European",45,1,5,2.5,300],["Ratatouille","European",60,1.2,6,3.5,250],
+["Gyros pita","European",230,11,24,10,300],["Souvlaki, pork","European",200,25,1,11,150],["Tzatziki","European",95,4,4,7,50],["Spanakopita","European",270,8,22,17,150],
+["Moussaka, Greek","European",150,7,9,10,350],["Bratwurst","European",300,12,2,27,100],["Pierogi","European",200,6,30,6,200],["German potato salad","European",140,2,15,8,200],
+["Soft pretzel","European",340,9,70,3,90],["Quark, low fat","European",67,12,4,0.2,250],["Prosciutto","European",270,26,0,18,20],["Chorizo","European",455,24,2,38,20],["Tahini","European",595,17,21,54,15]
+];
+const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+// Meal type for every food: default by group, then per-food overrides
+const TDEF={'Fruit':'Snack','Vegetables':'Side','Grains':'Side','Dairy & eggs':'Breakfast','Meat & fish':'Main','Legumes & tofu':'Side','Nuts & seeds':'Snack','Oils & sauces':'Ingredient','Snacks & sweets':'Snack','Drinks':'Drink','Bulgarian':'Main','European':'Main'};
+const TOV={Ingredient:['Avocado','Lemon','Garlic','Onion','Rice, uncooked','Pasta, dry','Wheat flour','Filo pastry','Parmesan','Ricotta','Cream cheese','Butter','Cream, 35%','Sour cream','Chicken breast, raw','Beef mince 5% fat, raw','Beef mince 20% fat, raw','Pork shoulder, raw','Mixed mince pork & beef, raw','Salmon, raw','Chia seeds','Flaxseed','Tahini'],
+ Breakfast:['Oats','Cornflakes','Muesli','Croissant','Bagel','Bacon, cooked','Baked beans','Peanut butter','Jam','Hazelnut chocolate spread','Honey','Maple syrup','Quark, low fat','Kiselo mlyako 3.6% – yogurt (кисело мляко)','Kiselo mlyako 2% – yogurt (кисело мляко)','Banitsa with sirene (баница)','Mekitsa (мекица)','Tutmanik (тутманик)','Kifla (кифла)','Princesa – toast with mince (принцеса)','Mish-mash (миш-маш)'],
+ Snack:['Olives','Rice cakes','Cheddar','Gouda','Mozzarella, fresh','Feta','Halloumi','Ham, sliced','Salami','Edamame','Hummus','Sirene – white brine cheese (сирене)','Kashkaval – yellow cheese (кашкавал)','Lukanka (луканка)','Sudzhuk (суджук)','Pastarma (пастърма)','Soft pretzel','Prosciutto','Chorizo','Spanakopita'],
+ Drink:['Milk, whole 3.5%','Milk, semi-skimmed 1.5%','Milk, skimmed','Ayran (айрян)','Boza (боза)','Rakia 40% (ракия)'],
+ Dessert:['Dark chocolate 70%','Milk chocolate','Vanilla ice cream','Doughnut','Tikvenik – pumpkin banitsa (тиквеник)','Kozunak (козунак)','Baklava (баклава)','Halva, tahini (халва)'],
+ Main:['Tofu, firm','Tempeh','Pork sausage','Pizza margherita'],
+ Side:['Sauerkraut','French fries','Lyutenitsa (лютеница)','Kyopolou – eggplant spread (кьопоолу)','Dobrudzha bread (добруджански хляб)','Ratatouille','Tzatziki'],
+ Salad:['Shopska salata (шопска салата)','Snezhanka salad (снежанка)','German potato salad'],
+ Soup:['Tarator – cold yogurt soup (таратор)','Bob chorba – bean soup (боб чорба)','Shkembe chorba (шкембе чорба)','Supa topcheta – meatball soup (супа топчета)','Pileshka supa – chicken soup (пилешка супа)','Gazpacho']};
+const TBY=Object.fromEntries(Object.entries(TOV).flatMap(([t,ns])=>ns.map(n=>[n,t])));
+const FOODS = F.map(([name,cat,kcal,p,c,f,portion]) => ({id:'f-'+slug(name),name,cat,type:TBY[name]||TDEF[cat]||'Ingredient',kcal,p,c,f,portion}));
+const byName = Object.fromEntries(FOODS.map(x=>[x.name,x]));
+
+// ---------- Built-in recipes: [name, category, servings, [[food, grams]...], method] ----------
+const R = [
+["Overnight oats with berries","Breakfast",1,[["Oats",50],["Milk, semi-skimmed 1.5%",150],["Greek yogurt, 0%",50],["Chia seeds",10],["Blueberries",60],["Honey",10]],"Stir everything except the berries in a jar, refrigerate overnight, top with berries."],
+["Scrambled eggs on toast","Breakfast",1,[["Egg",150],["Butter",5],["Milk, semi-skimmed 1.5%",20],["Wholemeal bread",70]],"Whisk eggs with milk, cook gently in butter, serve on two slices of toast."],
+["Banana oat pancakes","Breakfast",1,[["Banana",120],["Egg",100],["Oats",40],["Sunflower oil",5]],"Blend banana, eggs and oats. Fry small pancakes in a lightly oiled pan."],
+["Porridge with peanut butter and banana","Breakfast",1,[["Oats",50],["Milk, semi-skimmed 1.5%",250],["Peanut butter",15],["Banana",100]],"Simmer oats in milk for 5 minutes, top with sliced banana and peanut butter."],
+["Avocado toast with egg","Breakfast",1,[["Wholemeal bread",70],["Avocado",70],["Egg",50],["Lemon",5],["Olive oil",5]],"Mash avocado with lemon, spread on toast, top with a fried or poached egg."],
+["Yogurt parfait","Breakfast",1,[["Greek yogurt, 0%",170],["Muesli",40],["Raspberries",80],["Honey",10]],"Layer yogurt, muesli and berries; drizzle with honey."],
+["Berry protein smoothie","Breakfast",1,[["Banana",120],["Strawberries",100],["Greek yogurt, 0%",100],["Milk, semi-skimmed 1.5%",150]],"Blend until smooth."],
+["Shakshuka","Breakfast",2,[["Egg",200],["Tomato passata",300],["Bell pepper",150],["Onion",110],["Garlic",6],["Olive oil",15],["Feta",40]],"Soften onion and pepper in oil, add garlic and passata, simmer, crack in eggs, cover until set, top with feta."],
+["Chicken, rice and broccoli bowl","Main",1,[["Chicken breast, cooked",150],["White rice, cooked",180],["Broccoli",100],["Olive oil",5],["Soy sauce",10]],"Grill the chicken, steam the broccoli, serve over rice with soy sauce."],
+["Spaghetti bolognese","Main",4,[["Pasta, dry",400],["Beef mince 5% fat, raw",500],["Onion",110],["Carrot",80],["Garlic",6],["Tomato passata",500],["Olive oil",15],["Parmesan",30]],"Brown mince with onion, carrot and garlic, add passata and simmer 30 min. Serve over spaghetti with parmesan."],
+["Chickpea and spinach curry with rice","Main",4,[["Chickpeas, cooked",480],["Onion",150],["Garlic",9],["Tomato passata",400],["Coconut milk, canned",200],["Spinach",100],["White rice, cooked",600],["Sunflower oil",15]],"Fry onion and garlic with curry spices, add passata, coconut milk and chickpeas, simmer 15 min, wilt in spinach. Serve with rice."],
+["Beef chili","Main",4,[["Beef mince 5% fat, raw",500],["Kidney beans, cooked",400],["Tomato passata",400],["Onion",150],["Bell pepper",150],["Garlic",9],["Sweetcorn",100],["Olive oil",15]],"Brown mince with onion and pepper, add spices, beans, corn and passata; simmer 40 min."],
+["Chicken stir-fry with noodles","Main",2,[["Chicken breast, raw",300],["Egg noodles, cooked",400],["Bell pepper",150],["Broccoli",150],["Carrot",80],["Soy sauce",30],["Sunflower oil",15],["Garlic",6],["Honey",10]],"Stir-fry sliced chicken, add vegetables, then noodles, soy sauce and honey."],
+["Salmon with potatoes and green beans","Main",1,[["Salmon, cooked",130],["Potato, boiled",200],["Green beans",120],["Butter",10],["Lemon",20]],"Bake salmon 15 min at 200 °C, boil potatoes and beans, finish with butter and lemon."],
+["Tofu vegetable stir-fry with rice","Main",2,[["Tofu, firm",200],["White rice, cooked",300],["Broccoli",150],["Bell pepper",100],["Soy sauce",20],["Sunflower oil",10],["Garlic",6]],"Crisp cubed tofu in oil, add vegetables and garlic, toss with soy sauce, serve over rice."],
+["Mushroom risotto","Main",4,[["Rice, uncooked",300],["Mushrooms",300],["Onion",110],["Butter",30],["Parmesan",40],["Olive oil",15],["White wine",100]],"Toast rice with onion, add wine, then hot stock a ladle at a time with mushrooms; finish with butter and parmesan."],
+["Garlic prawn pasta","Main",2,[["Pasta, dry",200],["Shrimp, cooked",250],["Garlic",12],["Olive oil",25],["Tomato",200],["Spinach",60]],"Cook pasta. Warm garlic in oil, add tomatoes and prawns, toss with pasta and spinach."],
+["Chicken burrito bowl","Main",1,[["White rice, cooked",150],["Black beans, cooked",100],["Chicken breast, cooked",120],["Sweetcorn",50],["Tomato",80],["Avocado",50],["Sour cream",30]],"Arrange everything over rice; season with lime and chili."],
+["Egg fried rice","Main",2,[["White rice, cooked",400],["Egg",150],["Peas",120],["Onion",60],["Soy sauce",30],["Sunflower oil",20]],"Scramble eggs, add onion, peas and cold rice, fry hot with soy sauce."],
+["Pork tenderloin with couscous","Main",1,[["Pork tenderloin, cooked",150],["Couscous, cooked",180],["Zucchini",150],["Olive oil",10]],"Roast pork 20 min at 200 °C, grill zucchini, serve with couscous."],
+["Cod with roasted vegetables and quinoa","Main",1,[["Cod, cooked",150],["Zucchini",120],["Bell pepper",120],["Tomato",100],["Olive oil",10],["Quinoa, cooked",150]],"Roast vegetables 25 min, add cod for the last 12 min, serve with quinoa."],
+["Baked sweet potato with beans","Main",1,[["Sweet potato, baked",300],["Black beans, cooked",120],["Cottage cheese",100]],"Bake sweet potato 45 min at 200 °C, split and fill with warm beans and cottage cheese."],
+["Greek salad","Salad",2,[["Tomato",200],["Cucumber",150],["Bell pepper",100],["Onion",50],["Olives",40],["Feta",100],["Olive oil",20]],"Chop vegetables, top with feta and olives, dress with olive oil and oregano."],
+["Tuna pasta salad","Salad",2,[["Pasta, cooked",300],["Tuna in water, drained",160],["Sweetcorn",100],["Mayonnaise",40],["Greek yogurt, 0%",60],["Cucumber",100]],"Mix mayo and yogurt, fold in cold pasta, tuna, corn and cucumber."],
+["Caprese salad","Salad",1,[["Tomato",200],["Mozzarella, fresh",125],["Olive oil",10],["Balsamic vinegar",10]],"Slice tomato and mozzarella, layer with basil, dress with oil and balsamic."],
+["Chicken Caesar salad","Salad",1,[["Chicken breast, cooked",120],["Lettuce",120],["Parmesan",15],["White bread",30],["Mayonnaise",15],["Lemon",10]],"Toast bread cubes, toss lettuce with a mayo-lemon dressing, top with chicken and parmesan."],
+["Hummus veggie wrap","Salad",1,[["Wheat tortilla",60],["Hummus",50],["Cucumber",50],["Carrot",40],["Lettuce",20],["Feta",30]],"Spread hummus on the wrap, add vegetables and feta, roll up."],
+["Lentil soup","Soup",3,[["Lentils, cooked",400],["Onion",110],["Carrot",120],["Garlic",6],["Tomato passata",200],["Olive oil",15],["Spinach",60]],"Soften vegetables in oil, add lentils, passata and 800 ml water or stock, simmer 20 min, stir in spinach."],
+["Minestrone","Soup",4,[["Zucchini",200],["Carrot",120],["Onion",110],["Potato, boiled",200],["Kidney beans, cooked",200],["Tomato passata",300],["Pasta, dry",80],["Olive oil",15]],"Soften vegetables, add passata and 1.2 l water, simmer 20 min, add beans and pasta for 10 min."],
+["Peanut butter apple slices","Snack",1,[["Apple",180],["Peanut butter",20]],"Slice the apple, dip in peanut butter."],
+["Cottage cheese with pineapple","Snack",1,[["Cottage cheese",150],["Pineapple",100]],"Combine in a bowl."],
+["Shopska salata (шопска салата)","Salad",2,[["Tomato",250],["Cucumber",150],["Bell pepper",100],["Onion",50],["Sirene – white brine cheese (сирене)",80],["Sunflower oil",15]],"Dice tomatoes, cucumber, roasted pepper and onion, dress with oil and vinegar, grate sirene over the top.","Bulgarian"],
+["Tarator (таратор)","Soup",3,[["Kiselo mlyako 3.6% – yogurt (кисело мляко)",400],["Cucumber",250],["Walnuts",20],["Garlic",6],["Sunflower oil",15]],"Whisk yogurt with 200 ml cold water, add diced cucumber, crushed garlic, dill, walnuts and oil. Serve chilled.","Bulgarian"],
+["Snezhanka (снежанка)","Salad",3,[["Kiselo mlyako 3.6% – yogurt (кисело мляко)",400],["Cucumber",200],["Walnuts",20],["Garlic",6],["Sunflower oil",10]],"Strain the yogurt for a few hours, mix with finely diced cucumber, garlic, dill, walnuts and oil.","Bulgarian"],
+["Banitsa with sirene (баница)","Breakfast",8,[["Filo pastry",400],["Sirene – white brine cheese (сирене)",300],["Egg",150],["Kiselo mlyako 3.6% – yogurt (кисело мляко)",200],["Sunflower oil",80],["Butter",30]],"Mix eggs, yogurt and crumbled sirene. Layer oiled filo sheets with filling, bake 40 min at 200 °C.","Bulgarian"],
+["Bob chorba (боб чорба)","Soup",4,[["White beans, cooked",500],["Onion",150],["Carrot",100],["Bell pepper",100],["Tomato passata",150],["Sunflower oil",30]],"Soften vegetables in oil with paprika, add beans, passata, 1 l water, dzhodzhen (mint) and chubritsa (savory); simmer 30 min.","Bulgarian"],
+["Kavarma (каварма)","Main",4,[["Pork shoulder, raw",600],["Onion",200],["Mushrooms",200],["Bell pepper",150],["Tomato",300],["Sunflower oil",30],["White wine",100]],"Brown diced pork, add onion, peppers and mushrooms, then tomatoes and wine; bake in a clay pot 45 min at 180 °C.","Bulgarian"],
+["Musaka (мусака)","Main",6,[["Potato, boiled",800],["Mixed mince pork & beef, raw",400],["Onion",150],["Tomato",200],["Sunflower oil",40],["Egg",100],["Kiselo mlyako 3.6% – yogurt (кисело мляко)",300],["Wheat flour",30]],"Fry mince with onion and paprika, mix with diced potatoes and tomato, bake 40 min; pour over beaten egg, yogurt and flour, bake 15 min more.","Bulgarian"],
+["Palneni chushki (пълнени чушки)","Main",4,[["Bell pepper",600],["Mixed mince pork & beef, raw",400],["Rice, uncooked",100],["Onion",100],["Tomato passata",200],["Sunflower oil",20]],"Fry onion, mince and rice briefly, fill hollowed peppers, cover with passata and water, bake 60 min at 180 °C.","Bulgarian"],
+["Mish-mash (миш-маш)","Breakfast",3,[["Bell pepper",300],["Tomato",300],["Onion",100],["Egg",200],["Sirene – white brine cheese (сирене)",150],["Sunflower oil",30]],"Soften peppers and onion in oil, add tomatoes, then crumbled sirene and beaten eggs; stir until set.","Bulgarian"],
+["Kyopolou (кьопоолу)","Salad",6,[["Eggplant",600],["Bell pepper",300],["Tomato",200],["Garlic",9],["Sunflower oil",40]],"Roast eggplant and peppers, peel and chop finely, mix with grated tomato, garlic, oil, vinegar and parsley.","Bulgarian"],
+["Pile s oriz (пиле с ориз)","Main",5,[["Chicken thigh, cooked",500],["Rice, uncooked",250],["Onion",100],["Carrot",100],["Sunflower oil",30],["Butter",20]],"Brown chicken pieces, fry onion, carrot and rice with paprika, add 750 ml hot water and chicken; bake 40 min at 200 °C.","Bulgarian"],
+["Supa topcheta (супа топчета)","Soup",6,[["Mixed mince pork & beef, raw",300],["Rice, uncooked",50],["Potato, boiled",200],["Carrot",100],["Onion",80],["Bell pepper",80],["Egg",50],["Kiselo mlyako 3.6% – yogurt (кисело мляко)",150],["Wheat flour",15]],"Roll small meatballs with rice and flour, simmer with vegetables in 1.5 l water for 30 min; thicken with egg whisked into yogurt.","Bulgarian"],
+["Tikvenik – pumpkin banitsa (тиквеник)","Dessert",10,[["Filo pastry",400],["Pumpkin",800],["Walnuts",100],["Sugar",120],["Sunflower oil",80]],"Grate pumpkin and mix with sugar, cinnamon and chopped walnuts. Roll the filling in oiled filo sheets, coil in a tin and bake 40 min at 180 °C.","Bulgarian"],
+["Krem karamel (крем карамел)","Dessert",8,[["Milk, whole 3.5%",1000],["Egg",300],["Sugar",200]],"Caramelise 100 g sugar in the moulds. Whisk eggs with the rest of the sugar, vanilla and warm milk, pour in and bake in a water bath 50 min at 160 °C. Chill.","Bulgarian"],
+["Mlyako s oriz – rice pudding (мляко с ориз)","Dessert",6,[["Milk, whole 3.5%",1000],["Rice, uncooked",120],["Sugar",100]],"Simmer rice in milk on low heat for 35 min, stirring often, add sugar and vanilla. Serve with cinnamon.","Bulgarian"],
+["Kiselo mlyako with honey and walnuts","Dessert",1,[["Kiselo mlyako 3.6% – yogurt (кисело мляко)",200],["Honey",20],["Walnuts",20]],"Top the yogurt with honey and chopped walnuts.","Bulgarian"],
+["Baked apples with walnuts and honey","Dessert",2,[["Apple",360],["Walnuts",30],["Honey",30],["Butter",10]],"Core the apples, fill with walnuts, honey, butter and cinnamon, bake 30 min at 180 °C."],
+["Chocolate mousse","Dessert",6,[["Dark chocolate 70%",200],["Egg",200],["Cream, 35%",200],["Sugar",30]],"Melt chocolate, stir in yolks, fold in whipped cream and egg whites beaten with sugar. Chill 4 hours."]
+];
+const mkRecipe = (r,id) => {
+  const ing = r.ingredients.map(([n,g]) => ({f:foodById(n)||byName[n],g})).filter(x=>x.f);
+  const tot = ing.reduce((a,{f,g})=>({g:a.g+g,kcal:a.kcal+f.kcal*g/100,p:a.p+f.p*g/100,c:a.c+f.c*g/100,f:a.f+f.f*g/100}),{g:0,kcal:0,p:0,c:0,f:0});
+  const k = tot.g ? 100/tot.g : 0;
+  return {id,name:r.name,cat:'Recipe',rcat:r.rcat,region:r.region,servings:r.servings,ingredients:r.ingredients,method:r.method,custom:r.custom,
+    kcal:tot.kcal*k,p:tot.p*k,c:tot.c*k,f:tot.f*k,portion:Math.round(tot.g/r.servings),totalG:tot.g,recipe:true};
+};
+let RECIPES = [];
+
+// ---------- State ----------
+const S = {settings:{limit:2000,tol:10,protein:0}, days:{}, weights:{}, myFoods:[], myRecipes:[], ready:false, mode:'loading'};
+let db=null, uid=null, cur=today(), filter='All', rfilter='All', addMeal=null;
+const MEALS = ['Breakfast','Lunch','Dinner','Snacks'];
+const pc = k => k<250?'g':k<=700?'y':'r'; // portion colour: green <250, yellow 250–700, red >700
+const TYPES=['Breakfast','Main','Salad','Soup','Dessert','Snack'];
+const FTYPES=[...TYPES,'Side','Drink','Ingredient'];
+const ty = c => FTYPES.includes(c)?`<span class="ty" style="--tc:var(--t-${c})">${c}</span>`:esc(c);
+const pill = k => `<span class="pk ${pc(k)}">${fmt(k)}</span>`;
+
+function today(){const d=new Date();return ymd(d)}
+function ymd(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function parse(s){const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)}
+function shift(s,n){const d=parse(s);d.setDate(d.getDate()+n);return ymd(d)}
+const esc = s => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const r0 = n => Math.round(n||0), r1 = n => Math.round((n||0)*10)/10;
+const fmt = n => r0(n).toLocaleString('en-GB');
+const $ = id => document.getElementById(id);
+const uidGen = () => Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+function foodById(id){return FOODS.find(x=>x.id===id)||S.myFoods.find(x=>x.id===id)||RECIPES.find(x=>x.id===id)}
+function allItems(){return [...S.myFoods.map(x=>({...x,mine:true})),...RECIPES,...FOODS]}
+function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2400)}
+
+function rebuildRecipes(){
+  RECIPES = [...S.myRecipes.map(r=>mkRecipe({...r,custom:true},r.id)),
+    ...R.map(([name,rcat,servings,ingredients,method,region])=>mkRecipe({name,rcat,region,servings,ingredients:ingredients.map(([n,g])=>['f-'+slug(n),g]),method},'r-'+slug(name)))];
+}
+
+// ---------- Day math & status ----------
+function dayLimit(d){return S.days[d]?.limit || S.settings.limit}
+function totals(d){return (S.days[d]?.entries||[]).reduce((a,e)=>({kcal:a.kcal+e.kcal,p:a.p+e.p,c:a.c+e.c,f:a.f+e.f}),{kcal:0,p:0,c:0,f:0})}
+function status(kcal,lim,tol=S.settings.tol){if(!kcal)return 'e';if(kcal<=lim)return 'g';if(kcal<=lim*(1+tol/100))return 'y';return 'r'}
+
+// ---------- Storage: Claude db per person, else this device ----------
+const LS='ct-v1';
+function lsLoad(){try{const o=JSON.parse(localStorage.getItem(LS)||'null');if(o){Object.assign(S.settings,o.settings||{});S.days=o.days||{};S.myFoods=o.myFoods||[];S.myRecipes=o.myRecipes||[];S.weights=o.weights||{}}}catch(e){}}
+function lsSave(){if(S.mode!=='local')return;try{localStorage.setItem(LS,JSON.stringify({settings:S.settings,days:S.days,weights:S.weights,myFoods:S.myFoods,myRecipes:S.myRecipes}))}catch(e){}}
+const base = () => 'data/users/'+uid;
+const queues = {};
+function put(path,data){ // one write at a time per doc; latest wins
+  if(S.mode==='local'){lsSave();return}
+  const q = queues[path] ||= {busy:false,next:undefined};
+  q.next = data;
+  if(q.busy) return;
+  (async()=>{q.busy=true;
+    while(q.next!==undefined){const d=q.next;q.next=undefined;
+      try{ d===null ? await db.doc(path).delete() : await db.doc(path).set(d); setSync('Saved')}
+      catch(e){setSync('Not saved – check connection');toast('Could not save: '+(e.message||'error'))}}
+    q.busy=false})();
+}
+function saveDay(d){const day=S.days[d];put(base()+'/lists/days/'+d,day&&day.entries.length?day:null);if(day&&!day.entries.length)delete S.days[d]}
+function setSync(t){$('sync').textContent=t}
+
+async function boot(){
+  rebuildRecipes();
+  S.mode='local';lsLoad();rebuildRecipes();S.ready=true;
+  setSync('Saved on this phone');
+  try{if(navigator.storage?.persist&&!(await navigator.storage.persisted()))await navigator.storage.persist()}catch(e){}
+  route();
+}
+function goLocal(msg){S.mode='local';lsLoad();rebuildRecipes();S.ready=true;setSync('On this device');$('storage').textContent=msg;toast(msg);render()}
+function need(){if(!S.ready){toast('Still loading your log – one moment');return false}return true}
+
+// ---------- Logging ----------
+function logItem(item,grams,meal,date=cur){
+  if(!need())return;
+  const k=grams/100;
+  const day = S.days[date] ||= {limit:S.settings.limit,entries:[]};
+  if(!day.limit) day.limit=S.settings.limit;
+  day.entries.push({id:uidGen(),fid:item.id,name:item.name,g:grams,meal,kcal:r1(item.kcal*k),p:r1(item.p*k),c:r1(item.c*k),f:r1(item.f*k),t:Date.now()});
+  saveDay(date);render();toast(`Added ${fmt(item.kcal*k)} kcal to ${meal}`);
+}
+function removeEntry(date,id){const d=S.days[date];if(!d||!need())return;const i=d.entries.findIndex(e=>e.id===id);if(i<0)return;const [e]=d.entries.splice(i,1);undoStack=[date,e,i];saveDay(date);render();toastUndo('Removed '+e.name)}
+let undoStack=null;
+function toastUndo(t){const e=$('toast');e.innerHTML=esc(t)+' · <button style="color:inherit;text-decoration:underline;font-weight:700" id="undo">Undo</button>';e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',5000);
+  $('undo').onclick=()=>{if(!undoStack)return;const [date,en,i]=undoStack;const d=S.days[date]||={limit:S.settings.limit,entries:[]};d.entries.splice(i,0,en);undoStack=null;saveDay(date);render();e.style.display='none'}}
+function setGrams(date,id,g){const d=S.days[date];const e=d?.entries.find(x=>x.id===id);if(!e||!(g>0))return;const k=g/e.g;Object.assign(e,{g,kcal:r1(e.kcal*k),p:r1(e.p*k),c:r1(e.c*k),f:r1(e.f*k)});saveDay(date);render()}
+function guessMeal(){const h=new Date().getHours();return h<11?'Breakfast':h<15?'Lunch':h<21?'Dinner':'Snacks'}
+
+// ---------- Render: Today ----------
+function renderToday(){
+  const t=totals(cur), lim=dayLimit(cur), st=status(t.kcal,lim), tol=S.settings.tol;
+  $('hero').className='hero '+st;
+  const d=parse(cur), td=today();
+  $('dlabel').textContent = cur===td?'Today':cur===shift(td,-1)?'Yesterday':d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
+  $('next').disabled = cur>=td; $('next').style.opacity = cur>=td?.3:1;
+  $('eaten').innerHTML = fmt(t.kcal)+' <small>kcal</small>';
+  const diff=lim-t.kcal;
+  $('msg').textContent = !t.kcal?`Limit ${fmt(lim)} kcal – nothing logged yet`: diff>=0?`${fmt(diff)} kcal left of ${fmt(lim)}`: st==='y'?`${fmt(-diff)} kcal over – still in the yellow zone`:`${fmt(-diff)} kcal over your limit`;
+  const max=Math.max(lim*(1+tol/100)*1.1,t.kcal);
+  $('fill').style.width=Math.min(100,t.kcal/max*100)+'%';
+  $('mark').style.left=(lim/max*100)+'%';
+  $('limlabel').textContent='Limit '+fmt(lim);
+  $('mp').textContent=r0(t.p)+(S.settings.protein?' / '+S.settings.protein:'')+' g';
+  $('mc').textContent=r0(t.c)+' g'; $('mf').textContent=r0(t.f)+' g';
+  const ents=S.days[cur]?.entries||[];
+  $('meals').innerHTML = (S.ready&&!ents.length&&missedList().includes(cur)?(()=>{const ms=missedList(),i=ms.indexOf(cur),nx=ms[i+1]||ms[i-1];return `<div class="card" style="margin:18px 0 0"><b style="color:var(--rt)">Missed day</b><p class="small" style="margin:4px 0 10px">Nothing logged for this day yet. Add what you ate below, or jump to another missed day.</p><div class="row" style="gap:8px;flex-wrap:wrap">${nx?`<button class="btn small" data-day="${nx}">${nx>cur?'Next missed day ›':'‹ Previous missed day'}</button>`:''}<button class="btn ghost small" data-missed="1" style="background:var(--bg)">All missed days (${ms.length})</button></div></div>`})():'') + MEALS.map(m=>{
+    const es=ents.filter(e=>e.meal===m), k=es.reduce((a,e)=>a+e.kcal,0);
+    return `<div class="meal"><header><h3>${m}</h3>${es.length?`<span class="pk ${pc(k)}" style="font-size:14px">${fmt(k)} kcal</span>`:''}<span class="sp"></span><button class="btn ghost small" data-quick="${m}" aria-label="Quick add calories to ${m}">+ kcal</button><button class="btn ghost small" data-addm="${m}">+ Add</button></header>
+    ${es.map(e=>`<div class="ent"><div class="n"><div>${esc(e.name)}</div><button class="small mute" data-edit="${e.id}" style="text-decoration:underline dotted;min-height:28px">${e.quick?'Quick add':fmt(e.g)+' g'}</button><span class="small mute">${e.quick&&!(e.p||e.c||e.f)?'':` · P ${r0(e.p)} · C ${r0(e.c)} · F ${r0(e.f)}`}</span></div><span class="k pk ${pc(e.kcal)}">${fmt(e.kcal)}</span><button class="ix" data-del="${e.id}" aria-label="Remove ${esc(e.name)}">✕</button></div>`).join('')}</div>`}).join('')
+    + (S.ready?'':'<p class="empty">Loading your log…</p>');
+}
+
+// ---------- Render: Add/search ----------
+const CATS=['All','Bulgarian','European','Recipes','My foods','Fruit','Vegetables','Grains','Dairy & eggs','Meat & fish','Legumes & tofu','Nuts & seeds','Oils & sauces','Snacks & sweets','Drinks'];
+function recent(){const seen=new Map();Object.keys(S.days).sort().reverse().forEach(d=>S.days[d].entries.slice().reverse().forEach(e=>{if(!seen.has(e.fid)){const it=foodById(e.fid);if(it)seen.set(e.fid,{it,g:e.g})}}));return [...seen.values()].slice(0,12)}
+function norm(s){return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')}
+function searchItems(q,cat){
+  let items=allItems();
+  if(cat==='Recipes')items=RECIPES;else if(cat==='My foods')items=S.myFoods.map(x=>({...x,mine:true}));else if(cat==='Bulgarian')items=items.filter(x=>x.cat===cat||x.region===cat);else if(cat!=='All')items=items.filter(x=>x.cat===cat);
+  q=norm(q.trim()); if(!q)return items;
+  const words=q.split(/\s+/);
+  return items.map(x=>{const n=norm(x.name+' '+(x.rcat||x.type||'')+' '+x.cat+' '+(x.region||''));if(!words.every(w=>n.includes(w)))return null;return [x,(norm(x.name).startsWith(words[0])?0:1)+(x.recipe?0.5:0)]}).filter(Boolean).sort((a,b)=>a[1]-b[1]).map(a=>a[0]);
+}
+function itemRow(x,g){const sub=x.recipe?`${ty(x.rcat)} · <span class="pk ${pc(x.kcal*x.portion/100)}" style="font-size:14px">${fmt(x.kcal*x.portion/100)} kcal</span> per portion (${fmt(x.portion)} g)`:(pg=>`${ty(x.type||'Snack')} · ${esc(x.cat)}${pg?` · <span class="pk ${pc(x.kcal*pg/100)}" style="font-size:14px">${fmt(x.kcal*pg/100)} kcal</span> per ${fmt(pg)} g`:''}`)(g||x.portion);
+  return `<button class="item" data-open="${esc(x.id)}"${g?` data-g="${g}"`:''}><div class="n"><div>${esc(x.name)}${x.recipe?'<span class="tag">Recipe</span>':''}${x.mine?'<span class="tag">Mine</span>':''}</div><span class="small mute">${g?'Last time '+fmt(g)+' g · ':''}${sub}</span></div><div class="kc">${fmt(x.kcal)}<small>kcal/100 g</small></div></button>`}
+function renderAdd(){
+  $('fchips').innerHTML=CATS.map(c=>`<button class="chip" data-fc="${c}" aria-pressed="${c===filter}">${c}</button>`).join('');
+  const q=$('q').value;
+  if(!q.trim()&&filter==='All'){
+    const rc=recent();
+    $('results').innerHTML=(rc.length?'<h3 style="margin:8px 0">Recent</h3>'+rc.map(({it,g})=>itemRow(it,g)).join(''):'')+
+      '<h3 style="margin:16px 0 8px">Bulgarian recipes</h3>'+RECIPES.filter(r=>r.region==='Bulgarian').slice(0,6).map(x=>itemRow(x)).join('');
+    return;
+  }
+  const res=searchItems(q,filter);
+  $('results').innerHTML=res.length?res.slice(0,80).map(x=>itemRow(x)).join(''):`<p class="empty">No match for “${esc(q)}”. Create it as a custom food${window._sample?' or let Claude estimate it':''}.</p>`;
+}
+
+// ---------- Sheet: log an item ----------
+function openSheet(html){$('sheet').innerHTML=html;$('scrim').classList.add('on');setTimeout(()=>$('sheet').querySelector('input:not([type=hidden]),button.btn')?.focus(),50)}
+function closeSheet(){$('scrim').classList.remove('on')}
+function openLog(item,grams){
+  const g0=grams||item.portion||100, meal=addMeal||guessMeal();
+  const port=item.portion;
+  const qs=item.recipe?[[.5,'½ portion'],[1,'1 portion'],[1.5,'1½'],[2,'2 portions']].map(([m,l])=>[Math.round(port*m),l]):[[50],[100],[150],[200],[250]].map(([g])=>[g,g+' g']).concat(port&&![50,100,150,200,250].includes(port)?[[port,'portion '+port+' g']]:[]);
+  openSheet(`<div class="row"><h2 style="font-size:22px">${esc(item.name)}</h2><span class="sp"></span><button class="ix" data-close aria-label="Close">✕</button></div>
+  <p class="small mute" style="margin:4px 0 0">${item.recipe?ty(item.rcat)+' · '+item.servings+' portion'+(item.servings>1?'s':'')+' · '+fmt(item.totalG)+' g in total':ty(item.type||'Snack')+' · '+esc(item.cat)} · per 100 g: ${fmt(item.kcal)} kcal, P ${r1(item.p)} g, C ${r1(item.c)} g, F ${r1(item.f)} g</p>
+  <label for="lg">Amount (grams)</label>
+  <input id="lg" type="number" inputmode="decimal" min="1" step="1" value="${g0}">
+  <div class="qs">${qs.map(([g,l])=>`<button class="chip" data-qg="${g}">${l}</button>`).join('')}</div>
+  <div><div class="live pk" id="lk"></div></div>
+  <div class="mini" id="lm"></div>
+  <label for="lmeal">Meal</label>
+  <select id="lmeal">${MEALS.map(m=>`<option${m===meal?' selected':''}>${m}</option>`).join('')}</select>
+  ${item.recipe?`<details style="margin-top:14px"><summary class="small" style="cursor:pointer">Ingredients and method</summary>${recipeBody(item)}</details>`:''}
+  <button class="btn" id="ladd" style="width:100%;margin-top:16px">Add to ${cur===today()?'today':parse(cur).toLocaleDateString('en-GB',{day:'numeric',month:'short'})}</button>
+  ${item.mine?`<button class="btn ghost small" id="ldelf" style="margin-top:10px">Delete this custom food</button>`:''}`);
+  const upd=()=>{const g=+$('lg').value||0,k=g/100;$('lk').textContent=fmt(item.kcal*k)+' kcal';$('lk').className='live pk '+pc(item.kcal*k);$('lm').innerHTML=[['Grams',fmt(g)],['Protein',r1(item.p*k)],['Carbs',r1(item.c*k)],['Fat',r1(item.f*k)]].map(([a,b])=>`<div><b>${b}</b>${a}</div>`).join('')};
+  upd();$('lg').oninput=upd;
+  $('sheet').querySelectorAll('[data-qg]').forEach(b=>b.onclick=()=>{$('lg').value=b.dataset.qg;upd()});
+  $('ladd').onclick=()=>{const g=+$('lg').value;if(!(g>0)){toast('Enter the grams');return}logItem(item,g,$('lmeal').value);closeSheet();addMeal=null;if(location.hash!=='#today')location.hash='today'};
+  if($('ldelf'))$('ldelf').onclick=()=>{S.myFoods=S.myFoods.filter(x=>x.id!==item.id);put(base()+'/lists/foods/'+item.id,null);lsSave();closeSheet();render();toast('Custom food deleted')};
+}
+function recipeBody(r){return `<ul class="small" style="padding-left:18px">${r.ingredients.map(([id,g])=>{const f=foodById(id);return f?`<li>${fmt(g)} g ${esc(f.name.toLowerCase())}</li>`:''}).join('')}</ul>${r.method?`<p class="small">${esc(r.method)}</p>`:''}`}
+
+// ---------- Quick add: just calories ----------
+function openQuick(en){
+  const meal=en?.meal||addMeal||guessMeal();
+  openSheet(`<div class="row"><h2 style="font-size:22px">${en?'Edit quick add':'Quick add calories'}</h2><span class="sp"></span><button class="ix" data-close aria-label="Close">✕</button></div>
+  <p class="small mute" style="margin:4px 0 0">For when you know the calories but not the food or grams.</p>
+  <label for="qk">Calories (kcal)</label>
+  <input id="qk" type="number" inputmode="numeric" min="1" max="10000" step="1" value="${en?r0(en.kcal):''}" placeholder="e.g. 350">
+  <div class="qs">${[100,200,300,500,800].map(k=>`<button class="chip" data-qk="${k}">${k}</button>`).join('')}</div>
+  <div><div class="live pk" id="qlive">0 kcal</div></div>
+  <label for="qn">What was it? (optional)</label>
+  <input id="qn" value="${esc(en&&en.name!=='Quick add'?en.name:'')}" placeholder="e.g. Coffee and cake at work">
+  <details style="margin-top:12px"${en&&(en.p||en.c||en.f)?' open':''}><summary class="small" style="cursor:pointer;min-height:32px">Add protein, carbs and fat (optional)</summary>
+    <div class="grid2" style="grid-template-columns:repeat(3,minmax(0,1fr));gap:0 10px">
+      <div><label for="qp">Protein g</label><input id="qp" type="number" inputmode="decimal" value="${en?.p||''}"></div>
+      <div><label for="qc">Carbs g</label><input id="qc" type="number" inputmode="decimal" value="${en?.c||''}"></div>
+      <div><label for="qf">Fat g</label><input id="qf" type="number" inputmode="decimal" value="${en?.f||''}"></div>
+    </div></details>
+  <label for="qm">Meal</label>
+  <select id="qm">${MEALS.map(m=>`<option${m===meal?' selected':''}>${m}</option>`).join('')}</select>
+  <button class="btn" id="qs" style="width:100%;margin-top:16px">${en?'Save':'Add to '+(cur===today()?'today':parse(cur).toLocaleDateString('en-GB',{day:'numeric',month:'short'}))}</button>`);
+  const upd=()=>{const k=+$('qk').value||0;$('qlive').textContent=fmt(k)+' kcal';$('qlive').className='live pk '+(k?pc(k):'')};
+  upd();$('qk').oninput=upd;
+  $('sheet').querySelectorAll('[data-qk]').forEach(b=>b.onclick=()=>{$('qk').value=b.dataset.qk;upd()});
+  $('qs').onclick=()=>{
+    const kcal=+$('qk').value;if(!(kcal>0&&kcal<=10000)){toast('Enter the calories');$('qk').focus();return}
+    if(!need())return;
+    const v={name:$('qn').value.trim()||'Quick add',meal:$('qm').value,kcal:r0(kcal),p:r1(+$('qp').value||0),c:r1(+$('qc').value||0),f:r1(+$('qf').value||0)};
+    if(en){Object.assign(en,v)}else{
+      const day=S.days[cur]||={limit:S.settings.limit,entries:[]};if(!day.limit)day.limit=S.settings.limit;
+      day.entries.push({id:uidGen(),fid:'quick',quick:true,g:0,t:Date.now(),...v});
+    }
+    saveDay(cur);closeSheet();addMeal=null;render();toast(en?'Saved':`Added ${fmt(v.kcal)} kcal to ${v.meal}`);
+    if(!en&&location.hash!=='#today')location.hash='today';
+  };
+}
+
+// ---------- Custom food ----------
+function openNewFood(pre={}){
+  openSheet(`<div class="row"><h2 style="font-size:22px">Custom food</h2><span class="sp"></span><button class="ix" data-close aria-label="Close">✕</button></div>
+  <p class="small mute" style="margin:4px 0 0">Copy the values per 100 g from the packaging.</p>
+  <label for="nfn">Name</label><input id="nfn" value="${esc(pre.name||$('q').value)}">
+  <label for="nft">Type</label><select id="nft">${FTYPES.map(t=>`<option${t===(pre.type||'Snack')?' selected':''}>${t}</option>`).join('')}</select>
+  <div class="grid2" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px">
+    <div><label for="nfk">kcal per 100 g</label><input id="nfk" type="number" inputmode="decimal" value="${pre.kcal??''}"></div>
+    <div><label for="nfg">Typical portion (g)</label><input id="nfg" type="number" inputmode="decimal" value="${pre.portion??''}"></div>
+    <div><label for="nfp">Protein g/100 g</label><input id="nfp" type="number" inputmode="decimal" value="${pre.p??''}"></div>
+    <div><label for="nfc">Carbs g/100 g</label><input id="nfc" type="number" inputmode="decimal" value="${pre.c??''}"></div>
+    <div><label for="nff">Fat g/100 g</label><input id="nff" type="number" inputmode="decimal" value="${pre.f??''}"></div>
+  </div>
+  ${pre.note?`<p class="note">${esc(pre.note)}</p>`:''}
+  <button class="btn" id="nfs" style="width:100%;margin-top:16px">Save and log</button>`);
+  $('nfs').onclick=()=>{
+    const name=$('nfn').value.trim(),kcal=+$('nfk').value;
+    if(!name||!(kcal>=0)||$('nfk').value===''){toast('Name and kcal are needed');return}
+    if(!need())return;
+    const f={id:'m-'+uidGen(),name,cat:'My foods',type:$('nft').value,kcal,p:+$('nfp').value||0,c:+$('nfc').value||0,f:+$('nff').value||0,portion:+$('nfg').value||100};
+    S.myFoods.push(f);const {id,...rest}=f;put(base()+'/lists/foods/'+id,rest);lsSave();openLog({...f,mine:true});
+  };
+}
+
+// ---------- Claude estimate ----------
+async function askClaude(){
+  const q=$('q').value.trim();
+  if(!q){toast('Type a food or dish first');$('q').focus();return}
+  const b=$('askc');b.disabled=true;b.textContent='Estimating…';
+  try{
+    const v=await window._sample.json(`Estimate typical nutrition per 100 g for this food or dish: "${q}". Reply with JSON only: {"name": short clear name, "kcal": number, "protein": grams, "carbs": grams, "fat": grams, "portion_g": typical single portion in grams, "note": one short sentence on assumptions}. Use metric units.`,{modelTier:'default'});
+    if(!v||typeof v.kcal!=='number')throw new Error('No estimate');
+    openNewFood({name:String(v.name||q),kcal:r0(v.kcal),p:r1(v.protein),c:r1(v.carbs),f:r1(v.fat),portion:r0(v.portion_g)||100,note:'Estimated by Claude – check and adjust before saving. '+(v.note?String(v.note):'')});
+  }catch(e){if(e.code==='not_granted'){b.hidden=true}toast(e.code==='rate_limited'?'Too many requests – try again in a minute':'Could not estimate: '+(e.message||'error'))}
+  finally{b.disabled=false;b.textContent='Estimate with Claude'}
+}
+
+// ---------- Missed days ----------
+// days with nothing logged, from the first logged day up to yesterday (today isn't missed yet)
+function missedList(){const td=today(),ds=Object.keys(S.days).filter(d=>S.days[d].entries.length).sort(),out=[];
+  if(ds.length)for(let d=ds[0];d<td;d=shift(d,1))if(!(S.days[d]?.entries.length))out.push(d);return out}
+function openMissed(){
+  const ms=missedList().reverse();
+  const byMonth={};ms.forEach(d=>{const k=parse(d).toLocaleDateString('en-GB',{month:'long',year:'numeric'});(byMonth[k]||=[]).push(d)});
+  openSheet(`<div class="row"><h2 style="font-size:22px">Missed days (${ms.length})</h2><span class="sp"></span><button class="ix" data-close aria-label="Close">✕</button></div>
+  <p class="small mute" style="margin:4px 0 8px">Tap a day to open it and add what you ate.</p>
+  ${ms.length?Object.entries(byMonth).map(([m,xs])=>`<h3 style="margin:14px 0 4px">${m}</h3><div class="list">${xs.map(d=>`<button class="item" data-day="${d}"><i class="dot sr"></i><div class="n"><div>${parse(d).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'short'})}</div><span class="small mute">${dayAgo(d)}</span></div><span class="small" style="font-weight:600">Log ›</span></button>`).join('')}</div>`).join(''):'<p class="empty">No missed days – nice work.</p>'}`);
+}
+function dayAgo(d){const n=Math.round((parse(today())-parse(d))/864e5);return n===1?'yesterday':n+' days ago'}
+
+// ---------- Render: History ----------
+function renderHistory(){
+  const ds=Object.keys(S.days).filter(d=>S.days[d].entries.length).sort();
+  const td=today();
+  // average kcal and average daily limit over the days logged in a period; colour = average vs average limit
+  const avgOf=dd=>dd.length?[dd.reduce((a,d)=>a+totals(d).kcal,0)/dd.length,dd.length,dd.reduce((a,d)=>a+dayLimit(d),0)/dd.length]:[0,0,S.settings.limit];
+  const avg=n=>{const from=shift(td,-(n-1));return avgOf(ds.filter(d=>d>=from&&d<=td))};
+  const [a7,n7,l7]=avg(7),[a30,n30,l30]=avg(30),[aall,,lall]=avgOf(ds);
+  const ac=(a,l)=>a?status(a,l):'';
+  const within=ds.filter(d=>status(totals(d).kcal,dayLimit(d))==='g').length;
+  let streak=0;for(let d=td;;d=shift(d,-1)){const k=totals(d).kcal;if(k&&status(k,dayLimit(d))==='g')streak++;else if(d===td&&!k)continue;else break;if(streak>3650)break}
+  $('htitle').innerHTML=ds.length?`Average <span class="pk ${ac(n7?a7:aall,n7?l7:lall)}" style="font-size:inherit">${fmt(n7?a7:aall)}</span> kcal a day${n7?' this week':''}`:'History';
+  $('hsub').textContent=ds.length?`${ds.length} day${ds.length>1?'s':''} logged since ${parse(ds[0]).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})}. Averages count only days with food logged.`:'Log food and your daily totals and averages appear here.';
+  // days logged vs missed, from the first logged day up to yesterday (today isn't missed yet)
+  const missedDays=missedList(), span=ds.length+missedDays.length-(S.days[td]?.entries.length?1:0)||1;
+  const mpct=missedDays.length/span*100, mc=mpct<=10?'g':mpct<=25?'y':'r';
+  const lastMiss=missedDays.length?` (${r0(mpct)}%) · tap to fill in ›`:'';
+  $('stats').innerHTML=[[fmt(ds.length),'Days logged','g'],[fmt(missedDays.length),(missedDays.length?'Days missed':'Days missed – none, well done')+lastMiss,mc],[fmt(a7),'Avg kcal, last 7 days'+(n7?` (${n7} d)`:''),ac(a7,l7)],[fmt(a30),'Avg kcal, last 30 days'+(n30?` (${n30} d)`:''),ac(a30,l30)],[fmt(aall),'Avg kcal, all time',ac(aall,lall)],[`${within}/${ds.length}`,`Days within limit · streak ${streak}`]]
+    .map(([b,s,c],i)=>i===1&&missedDays.length?`<button class="card" data-missed="1" style="text-align:left;width:100%"><b class="${c}">${b}</b><span>${s}</span></button>`:`<div class="card"><b class="${c||''}">${b}</b><span>${s}</span></div>`).join('');
+  // chart
+  const days=[...Array(30)].map((_,i)=>shift(td,i-29));
+  const vals=days.map(d=>({d,k:totals(d).kcal,l:dayLimit(d)}));
+  const max=Math.max(S.settings.limit*1.3,...vals.map(v=>v.k))||1;
+  $('chart').innerHTML=vals.map(v=>`<div class="s${status(v.k,v.l)}" style="height:${v.k/max*100}%" title="${parse(v.d).toLocaleDateString('en-GB',{day:'numeric',month:'short'})}: ${fmt(v.k)} kcal"></div>`).join('')+`<i class="lim" style="bottom:${S.settings.limit/max*100}%"><span>limit ${fmt(S.settings.limit)}</span></i>`;
+  $('cx0').textContent=parse(days[0]).toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+  renderWeight();
+  $('days').innerHTML=ds.length?ds.slice().reverse().map(d=>{const t=totals(d),l=dayLimit(d),st=status(t.kcal,l);
+    return `<button class="item" data-day="${d}"><i class="dot s${st}"></i><div class="n"><div>${parse(d).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'})}</div><span class="small mute">P ${r0(t.p)} g · C ${r0(t.c)} g · F ${r0(t.f)} g · limit ${fmt(l)}</span></div><div class="kc"><span class="pk ${st}">${fmt(t.kcal)}</span><small>${t.kcal>l?'+'+fmt(t.kcal-l)+' over':fmt(l-t.kcal)+' under'}</small></div></button>`}).join(''):'<p class="empty">No days logged yet.</p>';
+}
+
+// ---------- Weight ----------
+let wrange=90;
+function wSeries(){return Object.keys(S.weights).sort().map(d=>({d,kg:S.weights[d],t:parse(d).getTime()}))}
+function wTrend(xs){return xs.map(p=>{const w=xs.filter(q=>q.t<=p.t&&q.t>p.t-7*864e5);return {...p,tr:w.reduce((a,q)=>a+q.kg,0)/w.length}})}
+function renderWeight(){
+  if(!$('wdate').value)$('wdate').value=today();
+  $('wdate').max=today();
+  $('wrange').innerHTML=[[30,'30 days'],[90,'90 days'],[365,'1 year'],[0,'All']].map(([v,l])=>`<button class="chip" data-wr="${v}" aria-pressed="${v===wrange}">${l}</button>`).join('');
+  const all=wTrend(wSeries()), from=wrange?parse(shift(today(),-wrange+1)).getTime():0, xs=all.filter(p=>p.t>=from);
+  const last=all[all.length-1];
+  $('wnow').innerHTML=last?last.kg.toFixed(1)+' <small>kg</small>':'– <small>kg</small>';
+  if(xs.length>=2){
+    const n=xs.length,mt=xs.reduce((a,p)=>a+p.t,0)/n,mk=xs.reduce((a,p)=>a+p.kg,0)/n;
+    const sl=xs.reduce((a,p)=>a+(p.t-mt)*(p.kg-mk),0)/(xs.reduce((a,p)=>a+(p.t-mt)**2,0)||1)*7*864e5;
+    const ch=xs[n-1].tr-xs[0].tr;
+    $('wsum').textContent=`Trend ${ch>0?'+':''}${ch.toFixed(1)} kg in this period · ${sl>0?'+':''}${sl.toFixed(2)} kg/week`+goalLine(last);
+  }else $('wsum').textContent=(last?'Log a few more weigh-ins to see a trend':'Weigh yourself in the morning for the most consistent numbers')+goalLine(last);
+  drawW(xs);
+  $('wlist').innerHTML=all.length?all.slice().reverse().map(p=>`<div class="ent"><div class="n"><div>${parse(p.d).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'})}</div><span class="small mute">trend ${p.tr.toFixed(1)} kg</span></div><span class="k">${p.kg.toFixed(1)} kg</span><button class="ix" data-wdel="${p.d}" aria-label="Delete weigh-in">✕</button></div>`).join(''):'<p class="small mute">No weigh-ins yet.</p>';
+}
+function goalLine(last){const g=S.settings.goal;if(!g?.target||!last)return '';const left=last.kg-g.target;return Math.abs(left)<0.3?` · goal ${g.target} kg reached!`:` · goal ${g.target} kg, ${Math.abs(left).toFixed(1)} kg to go`}
+function drawW(xs){
+  const svg=$('wchart'),W=svg.clientWidth,H=220;if(!W)return;
+  if(!xs.length){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle">Your weight chart appears here</text>`;return}
+  const gt=S.settings.goal?.target,L=40,Rr=10,T=12,B=26,ks=xs.flatMap(p=>[p.kg,p.tr]).concat(gt?[gt]:[]);let lo=Math.min(...ks),hi=Math.max(...ks);
+  if(hi-lo<2){const m=(hi+lo)/2;lo=m-1;hi=m+1}const pad=(hi-lo)*.1;lo-=pad;hi+=pad;
+  const t0=xs[0].t,t1=Math.max(xs[xs.length-1].t,t0+864e5);
+  const X=t=>L+(t-t0)/(t1-t0)*(W-L-Rr),Y=k=>T+(hi-k)/(hi-lo)*(H-T-B);
+  const ticks=[lo+pad,(lo+hi)/2,hi-pad];
+  const dl=t=>new Date(t).toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+  svg.innerHTML=ticks.map(k=>`<line x1="${L}" x2="${W-Rr}" y1="${Y(k)}" y2="${Y(k)}" stroke="var(--line)"/><text x="${L-6}" y="${Y(k)+4}" text-anchor="end">${k.toFixed(1)}</text>`).join('')
+   +xs.map(p=>`<circle cx="${X(p.t)}" cy="${Y(p.kg)}" r="3.5" fill="var(--mute)" opacity=".55"><title>${dl(p.t)}: ${p.kg.toFixed(1)} kg</title></circle>`).join('')
+   +(xs.length>1?`<polyline fill="none" stroke="var(--acc)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" points="${xs.map(p=>X(p.t).toFixed(1)+','+Y(p.tr).toFixed(1)).join(' ')}"/>`:'')
+   +(gt?`<line x1="${L}" x2="${W-Rr}" y1="${Y(gt)}" y2="${Y(gt)}" stroke="var(--gt)" stroke-width="2" stroke-dasharray="6 5"/><text x="${W-Rr}" y="${Y(gt)-6}" text-anchor="end" style="fill:var(--gt);font-weight:600">goal ${gt} kg</text>`:'')
+   +`<text x="${L}" y="${H-6}">${dl(t0)}</text><text x="${W-Rr}" y="${H-6}" text-anchor="end">${dl(xs[xs.length-1].t)}</text>`;
+}
+const wro=new ResizeObserver(()=>{if($('v-history').classList.contains('on'))renderWeight()});wro.observe($('wchart'));
+function saveWeight(){if(!need())return;const kg=+$('wkg').value,d=$('wdate').value||today();
+  if(!(kg>=20&&kg<=400)){toast('Enter your weight in kg');return}if(d>today()){toast('That date is in the future');return}
+  S.weights[d]=Math.round(kg*10)/10;put(base()+'/lists/weights/'+d,{kg:S.weights[d]});lsSave();$('wkg').value='';
+  let msg='Weight saved for '+parse(d).toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+  const g=S.settings.goal,pl=g&&g.auto!==false&&plan(g,latestKg());
+  if(pl&&pl.limit!==S.settings.limit){msg+=` · daily limit now ${fmt(pl.limit)} kcal (was ${fmt(S.settings.limit)})`;applyLimit(pl.limit)}
+  render();toast(msg)}
+
+// ---------- Render: Recipes ----------
+function renderRecipes(){
+  const cats=['All','Bulgarian',...TYPES,'Mine'];
+  $('rchips').innerHTML=cats.map(c=>`<button class="chip" data-rc="${c}" aria-pressed="${c===rfilter}">${TYPES.includes(c)?ty(c):c}</button>`).join('');
+  const q=norm($('rq').value.trim());
+  const xs=RECIPES.filter(r=>(rfilter==='All'||(rfilter==='Mine'?r.custom:rfilter==='Bulgarian'?r.region==='Bulgarian':r.rcat===rfilter))&&(!q||norm(r.name+' '+r.ingredients.map(([id])=>foodById(id)?.name||'').join(' ')).includes(q)));
+  $('rlist').innerHTML=xs.length?xs.map(r=>`<button class="item" data-rec="${esc(r.id)}"><div class="n"><div>${esc(r.name)}${r.custom?'<span class="tag">Mine</span>':''}</div><span class="small mute">${ty(r.rcat)} · ${r.servings} portion${r.servings>1?'s':''} of ${fmt(r.portion)} g · P ${r0(r.p*r.portion/100)} g</span></div><div class="kc">${pill(r.kcal*r.portion/100)}<small>kcal/portion</small></div></button>`).join(''):'<p class="empty">No recipes found.</p>';
+}
+function openRecipe(r){
+  const per=r.portion/100;
+  openSheet(`<div class="row"><h2 style="font-size:22px">${esc(r.name)}</h2><span class="sp"></span><button class="ix" data-close aria-label="Close">✕</button></div>
+  <p class="small mute" style="margin:4px 0 0">${ty(r.rcat)} · makes ${r.servings} portion${r.servings>1?'s':''} of about ${fmt(r.portion)} g</p>
+  <div class="mini">${[['kcal',fmt(r.kcal*per),pc(r.kcal*per)],['Protein g',r0(r.p*per)],['Carbs g',r0(r.c*per)],['Fat g',r0(r.f*per)]].map(([a,b,c])=>`<div class="${c||''}"><b>${b}</b>${a}</div>`).join('')}</div>
+  <p class="small mute" style="margin:6px 0 0">Per portion. ${fmt(r.kcal)} kcal per 100 g.</p>
+  <h3 style="margin-top:16px">Ingredients</h3>${recipeBody(r)}
+  <div class="row" style="gap:8px;margin-top:12px;flex-wrap:wrap"><button class="btn" id="rlog">Log this</button>${r.custom?'<button class="btn ghost" id="redit">Edit</button><button class="btn ghost" id="rdel">Delete</button>':'<button class="btn ghost" id="rcopy">Copy and adjust</button>'}</div>`);
+  $('rlog').onclick=()=>openLog(r);
+  if($('rdel'))$('rdel').onclick=()=>{S.myRecipes=S.myRecipes.filter(x=>x.id!==r.id);put(base()+'/lists/recipes/'+r.id,null);lsSave();rebuildRecipes();closeSheet();render();toast('Recipe deleted')};
+  if($('redit'))$('redit').onclick=()=>openBuilder(S.myRecipes.find(x=>x.id===r.id));
+  if($('rcopy'))$('rcopy').onclick=()=>openBuilder({name:r.name+' (my version)',rcat:r.rcat,servings:r.servings,ingredients:r.ingredients.map(a=>[...a]),method:r.method});
+}
+
+// ---------- Recipe builder ----------
+let B=null;
+function openBuilder(pre){
+  if(!need())return;
+  B=pre?{...pre,ingredients:(pre.ingredients||[]).map(a=>[...a])}:{name:'',rcat:'Main',servings:2,ingredients:[],method:''};
+  openSheet(`<div class="row"><h2 style="font-size:22px">${pre?.id?'Edit recipe':'New recipe'}</h2><span class="sp"></span><button class="ix" data-close aria-label="Close">✕</button></div>
+  <label for="bn">Name</label><input id="bn" value="${esc(B.name)}">
+  <div class="grid2" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px">
+    <div><label for="bc">Type</label><select id="bc">${TYPES.map(c=>`<option${c===B.rcat?' selected':''}>${c}</option>`).join('')}</select></div>
+    <div><label for="bs">Portions</label><input id="bs" type="number" inputmode="numeric" min="1" value="${B.servings}"></div>
+  </div>
+  <h3 style="margin-top:16px">Ingredients (grams)</h3>
+  <div id="bi"></div>
+  <input id="bq" type="search" placeholder="Add ingredient – search foods" autocomplete="off" style="margin-top:8px" aria-label="Search ingredient">
+  <div class="list" id="br"></div>
+  <div id="bt" class="mini"></div>
+  <label for="bm">Method (optional)</label><textarea id="bm">${esc(B.method||'')}</textarea>
+  <button class="btn" id="bsave" style="width:100%;margin-top:14px">Save recipe</button>`);
+  const drawI=()=>{
+    $('bi').innerHTML=B.ingredients.map(([id,g],i)=>{const f=foodById(id);return f?`<div class="ing"><span class="n small">${esc(f.name)}</span><input type="number" inputmode="decimal" data-bg="${i}" value="${g}" aria-label="Grams of ${esc(f.name)}"><span class="small mute">g</span><button class="ix" data-bx="${i}" aria-label="Remove">✕</button></div>`:''}).join('')||'<p class="small mute">No ingredients yet.</p>';
+    const t=mkRecipe({...B,servings:Math.max(1,+$('bs').value||1)},'x');
+    $('bt').innerHTML=[['kcal/portion',fmt(t.kcal*t.portion/100),t.totalG?pc(t.kcal*t.portion/100):''],['Protein',r0(t.p*t.portion/100)],['Carbs',r0(t.c*t.portion/100)],['Fat',r0(t.f*t.portion/100)]].map(([a,b,c])=>`<div class="${c||''}"><b>${b}</b>${a}</div>`).join('');
+    $('bi').querySelectorAll('[data-bg]').forEach(e=>e.onchange=()=>{B.ingredients[+e.dataset.bg][1]=+e.value||0;drawI()});
+    $('bi').querySelectorAll('[data-bx]').forEach(e=>e.onclick=()=>{B.ingredients.splice(+e.dataset.bx,1);drawI()});
+  };
+  drawI();
+  $('bs').oninput=drawI;
+  $('bq').oninput=()=>{const q=$('bq').value;$('br').innerHTML=q.trim()?searchItems(q,'All').filter(x=>!x.recipe).slice(0,8).map(x=>`<button class="item" data-bpick="${esc(x.id)}"><div class="n"><div>${esc(x.name)}</div></div><div class="kc">${fmt(x.kcal)}<small>kcal/100 g</small></div></button>`).join(''):'';
+    $('br').querySelectorAll('[data-bpick]').forEach(b=>b.onclick=()=>{const f=foodById(b.dataset.bpick);B.ingredients.push([f.id,f.portion||100]);$('bq').value='';$('br').innerHTML='';drawI()})};
+  $('bsave').onclick=()=>{
+    const name=$('bn').value.trim();if(!name||!B.ingredients.length){toast('Add a name and at least one ingredient');return}
+    const id=B.custom||B.id?.startsWith('u-')?B.id:'u-'+uidGen();
+    const rec={name,rcat:$('bc').value,servings:Math.max(1,+$('bs').value||1),ingredients:B.ingredients.filter(([,g])=>g>0),method:$('bm').value.trim()};
+    S.myRecipes=S.myRecipes.filter(x=>x.id!==id).concat({...rec,id});put(base()+'/lists/recipes/'+id,rec);lsSave();rebuildRecipes();render();
+    openRecipe(RECIPES.find(x=>x.id===id));toast('Recipe saved');
+  };
+}
+
+// ---------- Goals ----------
+function renderGoals(){
+  const s=S.settings;
+  if(document.activeElement?.closest?.('#v-goals')==null){$('glim').value=s.limit;$('gtol').value=s.tol;$('gpro').value=s.protein||''}
+  zones();
+  const g=s.goal, lk=latestKg();
+  if(document.activeElement?.closest?.('#v-goals')==null){
+    if(g){$('csex').value=g.sex;$('cage').value=g.age||'';$('ccm').value=g.cm||'';$('cact').value=String(g.act);$('ctgt').value=g.target||'';$('cpace').value=String(g.pace);$('cauto').checked=g.auto!==false}
+    $('ckg').value=lk??g?.kg??$('ckg').value;
+  }
+  $('ckgnote').textContent=lk?`Current weight is taken from your latest weigh-in (${lk.toFixed(1)} kg). Log weights in History to keep it up to date.`:'Tip: log your weight in History and the current weight fills in by itself.';
+  $('cclear').hidden=!g;
+  calc();
+  $('storage').textContent='Your data is stored only on this device, in this browser. Nothing is uploaded. Make a backup now and then.';backupNote();
+}
+function zones(){const l=+$('glim').value||S.settings.limit,t=+$('gtol').value||S.settings.tol;$('zones').textContent=`Green up to ${fmt(l)} kcal · yellow up to ${fmt(l*(1+t/100))} kcal · red above that.`}
+// Goal plan: maintenance (TDEE) ± 1,100 kcal/day per kg/week, never below a safe floor
+function plan(g,w){
+  if(!(g&&g.age&&g.cm&&w))return null;
+  const bmr=10*w+6.25*g.cm-5*g.age+(g.sex==='f'?-161:5), tdee=bmr*(g.act||1.375);
+  const diff=(g.target||w)-w, dir=Math.abs(diff)<0.3?0:Math.sign(diff), floor=g.sex==='f'?1200:1500;
+  let limit=tdee+dir*(g.pace||0.5)*1100, floored=false;
+  if(limit<floor){limit=floor;floored=true}
+  const rate=Math.abs(limit-tdee)/1100, weeks=dir&&rate?Math.abs(diff)/rate:0;
+  return {tdee,limit:Math.round(limit/10)*10,floored,dir,diff,rate,weeks,eta:weeks?shift(today(),Math.round(weeks*7)):null};
+}
+function formGoal(){return {sex:$('csex').value,age:+$('cage').value,cm:+$('ccm').value,act:+$('cact').value,target:+$('ctgt').value||0,pace:+$('cpace').value,auto:$('cauto').checked}}
+function latestKg(){return wSeries().pop()?.kg}
+function calc(){
+  const g=formGoal(),w=+$('ckg').value,pl=plan(g,w);
+  if(!pl){$('cout').textContent='–';$('cplan').textContent='Fill in age, height and current weight.';return 0}
+  $('cout').textContent=fmt(pl.limit)+' kcal/day';
+  const dl=d=>parse(d).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
+  $('cplan').innerHTML=[`Maintenance about <b>${fmt(pl.tdee)}</b> kcal/day.`,
+    !g.target?'Add a target weight to plan a loss or gain.':
+    pl.dir===0?`You're at your target – this limit keeps you there.`:
+    `${pl.dir<0?'Deficit':'Surplus'} of <b>${fmt(Math.abs(pl.limit-pl.tdee))}</b> kcal/day → ${pl.dir<0?'lose':'gain'} ${Math.abs(pl.diff).toFixed(1)} kg at ${pl.rate.toFixed(2)} kg/week, reaching <b>${g.target} kg around ${dl(pl.eta)}</b> (${Math.round(pl.weeks)} weeks).`,
+    pl.floored?`<span style="color:var(--yt);font-weight:600">Limit held at the safe minimum of ${fmt(pl.limit)} kcal, so the pace is slower than chosen.</span>`:'',
+    pl.dir<0&&g.pace>=1&&!pl.floored?`<span class="mute">1 kg/week is demanding – 0.5 kg/week is easier to keep up.</span>`:''].filter(Boolean).join('<br>');
+  return pl.limit;
+}
+function applyLimit(l){
+  S.settings={...S.settings,limit:Math.round(l)};
+  const d=S.days[today()];if(d){d.limit=S.settings.limit;saveDay(today())}
+  put(base()+'/settings',S.settings);lsSave();
+}
+
+// ---------- Router & render ----------
+const VIEWS=['today','add','history','recipes','goals'];
+function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'today';
+  VIEWS.forEach(x=>$('v-'+x).classList.toggle('on',x===v));
+  document.querySelectorAll('nav.tabs a').forEach(a=>a.dataset.v===v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  render(v);if(v==='add')setTimeout(()=>$('q').focus({preventScroll:true}),50);window.scrollTo(0,0)}
+function render(v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'today'){
+  ({today:renderToday,add:renderAdd,history:renderHistory,recipes:renderRecipes,goals:renderGoals})[v]();
+}
+
+// ---------- Events ----------
+addEventListener('hashchange',route);
+$('prev').onclick=()=>{cur=shift(cur,-1);renderToday()};
+$('next').onclick=()=>{if(cur<today()){cur=shift(cur,1);renderToday()}};
+$('q').oninput=()=>renderAdd();
+$('rq').oninput=()=>renderRecipes();
+$('newfood').onclick=()=>openNewFood();
+$('quick').onclick=()=>openQuick();
+$('newrec').onclick=()=>openBuilder();
+$('wadd').onclick=saveWeight;
+$('wkg').addEventListener('keydown',e=>{if(e.key==='Enter')saveWeight()});
+$('scrim').addEventListener('click',e=>{if(e.target.id==='scrim'||e.target.closest('[data-close]'))closeSheet()});
+addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;const d=t.dataset;
+  if(d.addm){addMeal=d.addm;location.hash='add'}
+  else if(d.del)removeEntry(cur,d.del);
+  else if(d.quick){addMeal=d.quick;openQuick()}
+  else if(d.edit&&S.days[cur]?.entries.find(x=>x.id===d.edit)?.quick){openQuick(S.days[cur].entries.find(x=>x.id===d.edit))}
+  else if(d.edit){const en=S.days[cur].entries.find(x=>x.id===d.edit);openSheet(`<div class="row"><h2 style="font-size:22px">${esc(en.name)}</h2><span class="sp"></span><button class="ix" data-close aria-label="Close">✕</button></div><label for="eg">Grams</label><input id="eg" type="number" inputmode="decimal" value="${en.g}"><div><div class="live pk" id="ek"></div></div><label for="em">Meal</label><select id="em">${MEALS.map(m=>`<option${m===en.meal?' selected':''}>${m}</option>`).join('')}</select><button class="btn" id="es" style="width:100%;margin-top:16px">Save</button>`);
+    const eu=()=>{const k=en.kcal/en.g*(+$('eg').value||0);$('ek').textContent=fmt(k)+' kcal';$('ek').className='live pk '+pc(k)};eu();$('eg').oninput=eu;
+    $('es').onclick=()=>{en.meal=$('em').value;setGrams(cur,en.id,+$('eg').value);saveDay(cur);closeSheet();render()}}
+  else if(d.open){const it=foodById(d.open);if(it)openLog(S.myFoods.includes(it)?{...it,mine:true}:it,+d.g||0)}
+  else if(d.fc){filter=d.fc;renderAdd()}
+  else if(d.rc){rfilter=d.rc;renderRecipes()}
+  else if(d.rec){openRecipe(RECIPES.find(x=>x.id===d.rec))}
+  else if(d.day){cur=d.day;closeSheet();if(location.hash==='#today')render('today');else location.hash='today';window.scrollTo(0,0)}
+  else if(d.missed){openMissed()}
+  else if(d.wr!==undefined){wrange=+d.wr;renderWeight()}
+  else if(d.wdel){if(!need())return;const kg=S.weights[d.wdel];delete S.weights[d.wdel];put(base()+'/lists/weights/'+d.wdel,null);lsSave();render();toast('Deleted weigh-in of '+kg+' kg')}
+});
+['glim','gtol'].forEach(i=>$(i).oninput=zones);
+$('gsave').onclick=()=>{if(!need())return;const l=+$('glim').value,t=+$('gtol').value;if(!(l>=800&&l<=8000)){toast('Pick a limit between 800 and 8000 kcal');return}
+  S.settings={...S.settings,limit:Math.round(l),tol:Math.min(50,Math.max(1,t||10)),protein:+$('gpro').value||0};
+  const d=S.days[today()];if(d){d.limit=S.settings.limit;saveDay(today())}
+  put(base()+'/settings',S.settings);lsSave();render();toast('Daily limit saved')};
+['csex','cage','ccm','ckg','cact','ctgt','cpace'].forEach(i=>$(i).oninput=calc);
+$('cuse').onclick=()=>{if(!need())return;const v=calc();if(!v){toast('Fill in age, height and current weight');return}
+  const g=formGoal();if(!(g.target>=30&&g.target<=300)){toast('Enter a target weight in kg');$('ctgt').focus();return}
+  S.settings={...S.settings,goal:{...g,kg:+$('ckg').value}};applyLimit(v);$('glim').value=v;zones();render();toast(`Goal saved – daily limit ${fmt(v)} kcal`)};
+$('cclear').onclick=()=>{if(!need())return;const {goal,...rest}=S.settings;S.settings=rest;put(base()+'/settings',S.settings);lsSave();render();toast('Goal removed – your daily limit stays as it is')};
+const exportJSON=()=>JSON.stringify({app:'calorie-tracker',version:1,exported:new Date().toISOString(),settings:S.settings,days:S.days,weights:S.weights,myFoods:S.myFoods,myRecipes:S.myRecipes});
+function backupNote(){let t=null;try{t=localStorage.getItem('ct-lastbackup')}catch(e){}
+  const n=t?Math.floor((Date.now()-+t)/864e5):null;
+  $('bnote').innerHTML=n===null?'<b style="color:var(--rt)">No backup yet.</b>':n>14?`<b style="color:var(--yt)">Last backup ${n} days ago.</b>`:`<b style="color:var(--gt)">Last backup ${n===0?'today':n===1?'yesterday':n+' days ago'}.</b>`}
+$('xsave').onclick=()=>{
+  const blob=new Blob([exportJSON()],{type:'application/json'}),a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);a.download='calorie-tracker-backup-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+  try{localStorage.setItem('ct-lastbackup',String(Date.now()))}catch(e){}backupNote();toast('Backup saved to your downloads');
+};
+function importText(txt){
+  let o;try{o=JSON.parse(txt)}catch(e){toast('That is not a valid backup file');return}
+  if(!o||typeof o!=='object'||!o.days||typeof o.days!=='object'){toast('No calorie data found in that file');return}
+  const nd=Object.keys(o.days).length,nw=Object.keys(o.weights||{}).length;
+  if(!confirm(`Replace the data on this phone with the backup?\n\n${nd} days of food, ${nw} weigh-ins${o.exported?'\nExported '+new Date(o.exported).toLocaleString('en-GB'):''}\n\nWhat is on this phone now will be overwritten.`))return;
+  S.settings={limit:2000,tol:10,protein:0,...(o.settings||{})};S.days=o.days;S.weights=o.weights||{};S.myFoods=Array.isArray(o.myFoods)?o.myFoods:[];S.myRecipes=Array.isArray(o.myRecipes)?o.myRecipes:[];
+  Object.values(S.days).forEach(d=>{d.entries=Array.isArray(d.entries)?d.entries:[]});
+  lsSave();rebuildRecipes();cur=today();render();toast(`Imported ${nd} days and ${nw} weigh-ins`);$('xpaste').value='';
+}
+$('xload').onclick=()=>$('xfile').click();
+$('xfile').onchange=async()=>{const f=$('xfile').files[0];if(f)importText(await f.text());$('xfile').value=''};
+$('xpgo').onclick=()=>{const t=$('xpaste').value.trim();if(!t){toast('Paste your data first');return}importText(t)};
+$('csv').onclick=async()=>{
+  const rows=[['date','meal','food','grams','kcal','protein_g','carbs_g','fat_g','day_limit']];
+  Object.keys(S.days).sort().forEach(d=>S.days[d].entries.forEach(e=>rows.push([d,e.meal,'"'+e.name.replace(/"/g,'""')+'"',e.g,e.kcal,e.p,e.c,e.f,dayLimit(d)])));
+  try{await navigator.clipboard.writeText(rows.map(r=>r.join(',')).join('\n'));toast('Copied '+(rows.length-1)+' entries – paste into a spreadsheet')}catch(e){toast('Copy was blocked by the browser')}
+};
+// midnight rollover
+setInterval(()=>{const t=today();if(boot.day&&boot.day!==t&&cur===boot.day){cur=t;render()}boot.day=t},60000);boot.day=today();
+
+boot();
+}
+</script>
+<script>
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+</script>
+</body>
+</html>
