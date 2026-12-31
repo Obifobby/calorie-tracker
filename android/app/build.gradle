@@ -1,0 +1,49 @@
+import javax.inject.Inject
+
+plugins { id 'com.android.application' }
+
+// Signing details live in android/keystore.properties, which is never committed.
+def keyFile = rootProject.file('keystore.properties')
+def key = new Properties()
+if (keyFile.exists()) keyFile.withInputStream { key.load(it) }
+
+android {
+    namespace 'com.obifobby.calorietracker'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'com.obifobby.calorietracker'
+        minSdk 26
+        targetSdk 36
+        versionCode 1 // raise by one for every APK you install over an older one
+        versionName '1.0'
+    }
+    signingConfigs {
+        if (keyFile.exists()) release {
+            storeFile rootProject.file(key.storeFile)
+            storePassword key.storePassword
+            keyAlias key.keyAlias
+            keyPassword key.keyPassword
+        }
+    }
+    buildTypes {
+        release { if (keyFile.exists()) signingConfig signingConfigs.release }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+// The app ships the same index.html as the website: copied from the repo root at build time.
+abstract class CopyWebApp extends DefaultTask {
+    @InputFile abstract RegularFileProperty getPage()
+    @OutputDirectory abstract DirectoryProperty getOut()
+    @Inject abstract FileSystemOperations getFs()
+    @TaskAction void run() { fs.sync { from page; into out } }
+}
+def copyWebApp = tasks.register('copyWebApp', CopyWebApp) {
+    page = rootProject.file('../index.html')
+}
+androidComponents.onVariants(androidComponents.selector().all()) { v ->
+    v.sources.assets.addGeneratedSourceDirectory(copyWebApp) { it.out }
+}

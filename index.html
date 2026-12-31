@@ -583,6 +583,8 @@ function renderAdd(){
 // ---------- Sheet: log an item ----------
 function openSheet(html){$('sheet').innerHTML=html;$('scrim').classList.add('on');setTimeout(()=>$('sheet').querySelector('input:not([type=hidden]),button.btn')?.focus(),50)}
 function closeSheet(){$('scrim').classList.remove('on')}
+// Android app: the back button closes an open sheet first
+window.closeOpenSheet=()=>{const on=$('scrim').classList.contains('on');if(on)closeSheet();return on};
 function openLog(item,grams){
   const g0=grams||item.portion||100, meal=addMeal||guessMeal();
   const port=item.portion;
@@ -930,10 +932,15 @@ const exportJSON=()=>JSON.stringify({app:'calorie-tracker',version:1,exported:ne
 function backupNote(){let t=null;try{t=localStorage.getItem('ct-lastbackup')}catch(e){}
   const n=t?Math.floor((Date.now()-+t)/864e5):null;
   $('bnote').innerHTML=n===null?'<b style="color:var(--rt)">No backup yet.</b>':n>14?`<b style="color:var(--yt)">Last backup ${n} days ago.</b>`:`<b style="color:var(--gt)">Last backup ${n===0?'today':n===1?'yesterday':n+' days ago'}.</b>`}
+const backupName=()=>'calorie-tracker-backup-'+today()+'.json';
+const markBackup=()=>{try{localStorage.setItem('ct-lastbackup',String(Date.now()))}catch(e){}backupNote()};
+// Android app: the phone asks where to save, then calls backupDone
+window.backupDone=ok=>{if(ok)markBackup();toast(ok?'Backup saved':'Could not save the backup')};
 $('xsave').onclick=()=>{
+  if(window.AndroidApp){AndroidApp.saveBackup(backupName(),exportJSON());return}
   const blob=new Blob([exportJSON()],{type:'application/json'}),a=document.createElement('a');
-  a.href=URL.createObjectURL(blob);a.download='calorie-tracker-backup-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
-  try{localStorage.setItem('ct-lastbackup',String(Date.now()))}catch(e){}backupNote();toast('Backup saved to your downloads');
+  a.href=URL.createObjectURL(blob);a.download=backupName();document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+  markBackup();toast('Backup saved to your downloads');
 };
 function importText(txt){
   let o;try{o=JSON.parse(txt)}catch(e){toast('That is not a valid backup file');return}
@@ -950,7 +957,8 @@ $('xpgo').onclick=()=>{const t=$('xpaste').value.trim();if(!t){toast('Paste your
 $('csv').onclick=async()=>{
   const rows=[['date','meal','food','grams','kcal','protein_g','carbs_g','fat_g','day_limit']];
   Object.keys(S.days).sort().forEach(d=>S.days[d].entries.forEach(e=>rows.push([d,e.meal,'"'+e.name.replace(/"/g,'""')+'"',e.g,e.kcal,e.p,e.c,e.f,dayLimit(d)])));
-  try{await navigator.clipboard.writeText(rows.map(r=>r.join(',')).join('\n'));toast('Copied '+(rows.length-1)+' entries – paste into a spreadsheet')}catch(e){toast('Copy was blocked by the browser')}
+  const text=rows.map(r=>r.join(',')).join('\n');
+  try{if(window.AndroidApp)AndroidApp.copyText(text);else await navigator.clipboard.writeText(text);toast('Copied '+(rows.length-1)+' entries – paste into a spreadsheet')}catch(e){toast('Copy was blocked by the browser')}
 };
 // midnight rollover
 setInterval(()=>{const t=today();if(boot.day&&boot.day!==t&&cur===boot.day){cur=t;render()}boot.day=t},60000);boot.day=today();
@@ -959,7 +967,7 @@ boot();
 }
 </script>
 <script>
-if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+if('serviceWorker' in navigator&&!window.AndroidApp)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script>
 </body>
 </html>
