@@ -65,7 +65,8 @@ label{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}
 .meal{border-bottom:1px solid var(--line);padding:18px 0}
 .meal header{display:flex;align-items:center;gap:10px;margin-bottom:6px}
 .ent{display:flex;align-items:center;gap:10px;padding:8px 0;min-height:52px}
-.ent .n{flex:1}
+.ent .n{flex:1}.ent button.n{text-align:left;min-height:44px}.ent .n u{text-decoration:underline dotted}
+.facts{margin:12px 0 0}.facts div{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line)}.facts dt{color:var(--mute)}.facts dd{margin:0;text-align:right;font-weight:600}
 .ent .n div{font-weight:500}
 .ent .k{font-weight:700;font-family:Archivo;white-space:nowrap}
 .ix{width:40px;height:40px;border-radius:10px;color:var(--mute);font-size:18px;flex:none}
@@ -793,7 +794,7 @@ function logItem(item,grams,meal,date=cur){
   const k=grams/100;
   const day = S.days[date] ||= {limit:S.settings.limit,entries:[]};
   if(!day.limit) day.limit=S.settings.limit;
-  day.entries.push({id:uidGen(),fid:item.id,name:item.name,g:grams,meal,kcal:r1(item.kcal*k),p:r1(item.p*k),c:r1(item.c*k),f:r1(item.f*k),t:Date.now()});
+  day.entries.push({id:uidGen(),fid:item.id,name:item.name,g:grams,portion:item.portion||100,meal,kcal:r1(item.kcal*k),p:r1(item.p*k),c:r1(item.c*k),f:r1(item.f*k),t:Date.now()});
   saveDay(date);render();toast(`Added ${fmt(item.kcal*k)} kcal to ${meal}`);
 }
 function removeEntry(date,id){const d=S.days[date];if(!d||!need())return;const i=d.entries.findIndex(e=>e.id===id);if(i<0)return;const [e]=d.entries.splice(i,1);undoStack=[date,e,i];saveDay(date);render();toastUndo('Removed '+e.name)}
@@ -823,7 +824,7 @@ function renderToday(){
   $('meals').innerHTML = (S.ready&&!ents.length&&missedList().includes(cur)?(()=>{const ms=missedList(),i=ms.indexOf(cur),nx=ms[i+1]||ms[i-1];return `<div class="card" style="margin:18px 0 0"><b style="color:var(--rt)">Missed day</b><p class="small" style="margin:4px 0 10px">Nothing logged for this day yet. Add what you ate below, or jump to another missed day.</p><div class="row" style="gap:8px;flex-wrap:wrap">${nx?`<button class="btn small" data-day="${nx}">${nx>cur?'Next missed day ›':'‹ Previous missed day'}</button>`:''}<button class="btn ghost small" data-missed="1" style="background:var(--bg)">All missed days (${ms.length})</button></div></div>`})():'') + MEALS.map(m=>{
     const es=ents.filter(e=>e.meal===m), k=es.reduce((a,e)=>a+e.kcal,0);
     return `<div class="meal"><header><h3>${m}</h3>${es.length?`<span class="pk ${pc(k)}" style="font-size:14px">${fmt(k)} kcal</span>`:''}<span class="sp"></span><button class="btn ghost small" data-quick="${m}" aria-label="Quick add calories to ${m}">+ kcal</button><button class="btn ghost small" data-addm="${m}">+ Add</button></header>
-    ${es.map(e=>`<div class="ent"><div class="n"><div>${esc(e.name)}</div><button class="small mute" data-edit="${e.id}" style="text-decoration:underline dotted;min-height:28px">${e.quick?'Quick add':fmt(e.g)+' g'}</button><span class="small mute">${e.quick&&!(e.p||e.c||e.f)?'':` · P ${r0(e.p)} · C ${r0(e.c)} · F ${r0(e.f)}`}</span></div><span class="k pk ${pc(e.kcal)}">${fmt(e.kcal)}</span><button class="ix" data-del="${e.id}" aria-label="Remove ${esc(e.name)}">✕</button></div>`).join('')}</div>`}).join('')
+    ${es.map(e=>`<div class="ent"><button class="n" data-edit="${e.id}"><div>${esc(e.name)}</div><span class="small mute"><u>${e.quick?'Quick add':fmt(e.g)+' g'}</u></span><span class="small mute">${e.quick&&!(e.p||e.c||e.f)?'':` · P ${r0(e.p)} · C ${r0(e.c)} · F ${r0(e.f)}`}</span></button><span class="k pk ${pc(e.kcal)}">${fmt(e.kcal)}</span><button class="ix" data-del="${e.id}" aria-label="Remove ${esc(e.name)}">✕</button></div>`).join('')}</div>`}).join('')
     + (S.ready?'':'<p class="empty">Loading your log…</p>');
 }
 
@@ -860,25 +861,12 @@ function openSheet(html){$('sheet').innerHTML=html;$('scrim').classList.add('on'
 function closeSheet(){$('scrim').classList.remove('on')}
 // Android app: the back button closes an open sheet first
 window.closeOpenSheet=()=>{const on=$('scrim').classList.contains('on');if(on)closeSheet();return on};
-function openLog(item,grams){
-  const g0=grams||item.portion||100, meal=addMeal||guessMeal();
-  const port=item.portion||100;
-  const qs=item.recipe?[]:[50,100,150,200,250];
-  openSheet(`<div class="row"><h2 style="font-size:22px">${esc(item.name)}</h2><span class="sp"></span><button class="ix" data-close aria-label="Close">✕</button></div>
-  <p class="small mute" style="margin:4px 0 0">${item.recipe?ty(item.rcat):ty(item.type||'Snack')+' · '+esc(item.cat)} · per 100 g: ${fmt(item.kcal)} kcal, P ${r1(item.p)} g, C ${r1(item.c)} g, F ${r1(item.f)} g</p>
-  <label for="lp">Portions (1 portion = ${fmt(port)} g)</label>
+function amountFields(port,g0,qs){return `<label for="lp">Portions (1 portion = ${fmt(port)} g)</label>
   <div class="step"><button class="btn ghost" id="lminus" aria-label="One portion less">−</button><input id="lp" type="number" inputmode="decimal" min="0" step="any"><button class="btn ghost" id="lplus" aria-label="One portion more">+</button><button class="chip" id="lhalf" aria-label="Add half a portion">+ ½</button></div>
   <label for="lg">Or enter grams</label>
   <input id="lg" type="number" inputmode="decimal" min="0" step="any" value="${g0}">
-  ${qs.length?`<div class="qs">${qs.map(g=>`<button class="chip" data-qg="${g}">${g} g</button>`).join('')}</div>`:''}
-  <div><div class="live pk" id="lk"></div></div>
-  <div class="mini" id="lm"></div>
-  <label for="lmeal">Meal</label>
-  <select id="lmeal">${MEALS.map(m=>`<option${m===meal?' selected':''}>${m}</option>`).join('')}</select>
-  ${item.recipe?`<details style="margin-top:14px"><summary class="small" style="cursor:pointer">Ingredients and method</summary>${recipeBody(item)}</details>`:''}
-  <button class="btn" id="ladd" style="width:100%;margin-top:16px">Add to ${cur===today()?'today':parse(cur).toLocaleDateString('en-GB',{day:'numeric',month:'short'})}</button>
-  ${item.mine?`<button class="btn ghost small" id="ldelf" style="margin-top:10px">Delete this custom food</button>`:''}`);
-  const upd=()=>{const g=+$('lg').value||0,k=g/100;$('lk').textContent=fmt(item.kcal*k)+' kcal';$('lk').className='live pk '+pc(item.kcal*k);$('lm').innerHTML=[['Grams',fmt(g)],['Protein',r1(item.p*k)],['Carbs',r1(item.c*k)],['Fat',r1(item.f*k)]].map(([a,b])=>`<div><b>${b}</b>${a}</div>`).join('')};
+  ${qs?.length?`<div class="qs">${qs.map(g=>`<button class="chip" data-qg="${g}">${g} g</button>`).join('')}</div>`:''}`}
+function bindAmount(port,upd){
   // Portions and grams show the same amount: changing one updates the other.
   const half=()=>$('lhalf').setAttribute('aria-pressed',(+$('lp').value||0)%1===.5);
   const fromG=()=>{const g=+$('lg').value||0;$('lp').value=g?Math.round(g/port*100)/100:'';half();upd()};
@@ -890,8 +878,49 @@ function openLog(item,grams){
   $('lhalf').onclick=()=>{const n=nP(),w=Math.floor(n);setP(n%1===.5?w||1:w+.5)};
   fromG();
   $('sheet').querySelectorAll('[data-qg]').forEach(b=>b.onclick=()=>{$('lg').value=b.dataset.qg;fromG()});
+}
+function openLog(item,grams){
+  const g0=grams||item.portion||100, meal=addMeal||guessMeal();
+  const port=item.portion||100;
+  const qs=item.recipe?[]:[50,100,150,200,250];
+  openSheet(`<div class="row"><h2 style="font-size:22px">${esc(item.name)}</h2><span class="sp"></span><button class="ix" data-close aria-label="Close">✕</button></div>
+  <p class="small mute" style="margin:4px 0 0">${item.recipe?ty(item.rcat):ty(item.type||'Snack')+' · '+esc(item.cat)} · per 100 g: ${fmt(item.kcal)} kcal, P ${r1(item.p)} g, C ${r1(item.c)} g, F ${r1(item.f)} g</p>
+${amountFields(port,g0,qs)}
+  <div><div class="live pk" id="lk"></div></div>
+  <div class="mini" id="lm"></div>
+  <label for="lmeal">Meal</label>
+  <select id="lmeal">${MEALS.map(m=>`<option${m===meal?' selected':''}>${m}</option>`).join('')}</select>
+  ${item.recipe?`<details style="margin-top:14px"><summary class="small" style="cursor:pointer">Ingredients and method</summary>${recipeBody(item)}</details>`:''}
+  <button class="btn" id="ladd" style="width:100%;margin-top:16px">Add to ${cur===today()?'today':parse(cur).toLocaleDateString('en-GB',{day:'numeric',month:'short'})}</button>
+  ${item.mine?`<button class="btn ghost small" id="ldelf" style="margin-top:10px">Delete this custom food</button>`:''}`);
+  const upd=()=>{const g=+$('lg').value||0,k=g/100;$('lk').textContent=fmt(item.kcal*k)+' kcal';$('lk').className='live pk '+pc(item.kcal*k);$('lm').innerHTML=[['Grams',fmt(g)],['Protein',r1(item.p*k)],['Carbs',r1(item.c*k)],['Fat',r1(item.f*k)]].map(([a,b])=>`<div><b>${b}</b>${a}</div>`).join('')};
+  upd();bindAmount(port,upd);
   $('ladd').onclick=()=>{const g=+$('lg').value;if(!(g>0)){toast('Enter the portions or grams');return}logItem(item,g,$('lmeal').value);closeSheet();addMeal=null;if(location.hash!=='#today')location.hash='today'};
   if($('ldelf'))$('ldelf').onclick=()=>{S.myFoods=S.myFoods.filter(x=>x.id!==item.id);put(base()+'/lists/foods/'+item.id,null);lsSave();closeSheet();render();toast('Custom food deleted')};
+}
+// Card for something already logged: details, and change or remove it.
+function openEntry(en){
+  const item=foodById(en.fid), port=en.portion||item?.portion||100, b=en.g?100/en.g:0, lim=dayLimit(cur);
+  const per={kcal:en.kcal*b,p:en.p*b,c:en.c*b,f:en.f*b};
+  const at=en.t?new Date(en.t).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
+  openSheet(`<div class="row"><h2 style="font-size:22px">${esc(en.name)}</h2><span class="sp"></span><button class="ix" data-close aria-label="Close">✕</button></div>
+  <p class="small mute" style="margin:4px 0 0">${item?ty(item.recipe?item.rcat:item.type||'Snack')+' · ':''}${esc(en.meal)}${at?' · added '+at:''}</p>
+  <div><div class="live pk" id="lk"></div></div>
+  <div class="mini" id="lm"></div>
+  <dl class="facts small" id="ef"></dl>
+  ${amountFields(port,en.g)}
+  <label for="em">Meal</label>
+  <select id="em">${MEALS.map(m=>`<option${m===en.meal?' selected':''}>${m}</option>`).join('')}</select>
+  ${item?.recipe?`<details style="margin-top:14px"><summary class="small" style="cursor:pointer">Ingredients and method</summary>${recipeBody(item)}</details>`:''}
+  <div class="row" style="gap:8px;margin-top:16px"><button class="btn" id="es" style="flex:1">Save changes</button><button class="btn ghost" id="erm">Remove</button></div>`);
+  const upd=()=>{const g=+$('lg').value||0,k=g/100,n=Math.round(g/port*100)/100,kc=per.kcal*k;
+    $('lk').textContent=fmt(kc)+' kcal';$('lk').className='live pk '+pc(kc);
+    $('lm').innerHTML=[['Protein g',r1(per.p*k)],['Carbs g',r1(per.c*k)],['Fat g',r1(per.f*k)]].map(([a,v])=>`<div><b>${v}</b>${a}</div>`).join('');
+    $('ef').innerHTML=[['Amount',`${n} portion${n>1?'s':''} (${fmt(g)} g)`],['1 portion',`${fmt(port)} g, ${fmt(per.kcal*port/100)} kcal`],['100 g',`${fmt(per.kcal)} kcal`],['Share of daily limit',lim?`${r0(kc/lim*100)}% of ${fmt(lim)} kcal`:'']].filter(x=>x[1]).map(([a,v])=>`<div><dt>${a}</dt><dd>${v}</dd></div>`).join('')};
+  upd();bindAmount(port,upd);
+  $('es').onclick=()=>{const g=+$('lg').value;if(!(g>0)){toast('Enter the portions or grams');return}if(!need())return;
+    en.meal=$('em').value;if(g!==en.g)setGrams(cur,en.id,g);saveDay(cur);closeSheet();render();toast('Saved')};
+  $('erm').onclick=()=>{closeSheet();removeEntry(cur,en.id)};
 }
 const makes=r=>`Makes ${r.servings} portion${r.servings>1?'s':''}`;
 function recipeBody(r){return `<p class="small mute" style="margin:4px 0 0">${r.servings>1?`For all ${r.servings} portions`:'For 1 portion'} (${fmt(r.totalG)} g in total)</p><ul class="small" style="padding-left:18px">${r.ingredients.map(([id,g,o])=>{const f=foodById(id);return f?`<li>${fmt(g)} g ${esc(f.name.toLowerCase())}${o?` <span class="mute">(optional, not counted: +${fmt(f.kcal*g/100)} kcal to the whole recipe)</span>`:''}</li>`:''}).join('')}</ul>${r.method?`<p class="small">${esc(r.method)}</p>`:''}`}
@@ -1193,9 +1222,7 @@ document.addEventListener('click',e=>{
   else if(d.del)removeEntry(cur,d.del);
   else if(d.quick){addMeal=d.quick;openQuick()}
   else if(d.edit&&S.days[cur]?.entries.find(x=>x.id===d.edit)?.quick){openQuick(S.days[cur].entries.find(x=>x.id===d.edit))}
-  else if(d.edit){const en=S.days[cur].entries.find(x=>x.id===d.edit);openSheet(`<div class="row"><h2 style="font-size:22px">${esc(en.name)}</h2><span class="sp"></span><button class="ix" data-close aria-label="Close">✕</button></div><label for="eg">Grams</label><input id="eg" type="number" inputmode="decimal" value="${en.g}"><div><div class="live pk" id="ek"></div></div><label for="em">Meal</label><select id="em">${MEALS.map(m=>`<option${m===en.meal?' selected':''}>${m}</option>`).join('')}</select><button class="btn" id="es" style="width:100%;margin-top:16px">Save</button>`);
-    const eu=()=>{const k=en.kcal/en.g*(+$('eg').value||0);$('ek').textContent=fmt(k)+' kcal';$('ek').className='live pk '+pc(k)};eu();$('eg').oninput=eu;
-    $('es').onclick=()=>{en.meal=$('em').value;setGrams(cur,en.id,+$('eg').value);saveDay(cur);closeSheet();render()}}
+  else if(d.edit){const en=S.days[cur].entries.find(x=>x.id===d.edit);openEntry(en)}
   else if(d.open){const it=foodById(d.open);if(it)openLog(S.myFoods.includes(it)?{...it,mine:true}:it,+d.g||0)}
   else if(d.fc){filter=d.fc;renderAdd()}
   else if(d.rc){rfilter=d.rc;renderRecipes()}
