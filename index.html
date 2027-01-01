@@ -107,6 +107,10 @@ section.view{display:none}section.view.on{display:block}
 .scrim{position:fixed;inset:0;background:rgb(0 0 0/.45);display:none;z-index:20;align-items:flex-end;justify-content:center}
 .scrim.on{display:flex}
 .sheet{background:var(--bg);width:100%;max-width:620px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:20px 18px 26px}
+/* Loyalty outline on the card of a food logged on many days */
+.sheet[data-tier]{border:1.5px solid color-mix(in srgb,var(--tier) 60%,transparent);box-shadow:0 0 22px color-mix(in srgb,var(--tier) 22%,transparent)}
+[data-tier=Bronze]{--tier:#d08a4e}[data-tier=Silver]{--tier:#cfd8e1}[data-tier=Gold]{--tier:#f2c94c}[data-tier=Diamond]{--tier:#8fe6ff}
+.tier{color:var(--tier,var(--ink))}
 @media(min-width:700px){.scrim{align-items:center}.sheet{border-radius:20px}}
 .live{font:800 40px Archivo;margin-top:10px}
 .live.pk{display:block;font-size:40px;transition:color .25s}
@@ -857,7 +861,7 @@ function renderAdd(){
 }
 
 // ---------- Sheet: log an item ----------
-function openSheet(html){$('sheet').innerHTML=html;$('scrim').classList.add('on');setTimeout(()=>$('sheet').querySelector('input:not([type=hidden]),button.btn')?.focus(),50)}
+function openSheet(html){delete $('sheet').dataset.tier;$('sheet').innerHTML=html;$('scrim').classList.add('on');setTimeout(()=>$('sheet').querySelector('input:not([type=hidden]),button.btn')?.focus(),50)}
 function closeSheet(){$('scrim').classList.remove('on')}
 // Android app: the back button closes an open sheet first
 window.closeOpenSheet=()=>{const on=$('scrim').classList.contains('on');if(on)closeSheet();return on};
@@ -898,6 +902,9 @@ ${amountFields(port,g0,qs)}
   $('ladd').onclick=()=>{const g=+$('lg').value;if(!(g>0)){toast('Enter the portions or grams');return}logItem(item,g,$('lmeal').value);closeSheet();addMeal=null;if(location.hash!=='#today')location.hash='today'};
   if($('ldelf'))$('ldelf').onclick=()=>{S.myFoods=S.myFoods.filter(x=>x.id!==item.id);put(base()+'/lists/foods/'+item.id,null);lsSave();closeSheet();render();toast('Custom food deleted')};
 }
+// Days a food has to be logged on to earn each outline. Several entries on one day count once.
+const TIERS=[['Bronze',10],['Silver',25],['Gold',50],['Diamond',100]];
+const daysLogged=fid=>Object.values(S.days).filter(d=>d.entries.some(e=>e.fid===fid)).length;
 // Card for something already logged: details, and change or remove it.
 function openEntry(en){
   const item=foodById(en.fid), port=en.portion||item?.portion||100, b=en.g?100/en.g:0, lim=dayLimit(cur);
@@ -913,10 +920,12 @@ function openEntry(en){
   <select id="em">${MEALS.map(m=>`<option${m===en.meal?' selected':''}>${m}</option>`).join('')}</select>
   ${item?.recipe?`<details style="margin-top:14px"><summary class="small" style="cursor:pointer">Ingredients and method</summary>${recipeBody(item)}</details>`:''}
   <div class="row" style="gap:8px;margin-top:16px"><button class="btn" id="es" style="flex:1">Save changes</button><button class="btn ghost" id="erm">Remove</button></div>`);
+  const days=daysLogged(en.fid), tier=TIERS.filter(t=>days>=t[1]).pop(), next=TIERS.find(t=>days<t[1]);
+  if(tier)$('sheet').dataset.tier=tier[0];
   const upd=()=>{const g=+$('lg').value||0,k=g/100,n=Math.round(g/port*100)/100,kc=per.kcal*k;
     $('lk').textContent=fmt(kc)+' kcal';$('lk').className='live pk '+pc(kc);
     $('lm').innerHTML=[['Protein g',r1(per.p*k)],['Carbs g',r1(per.c*k)],['Fat g',r1(per.f*k)]].map(([a,v])=>`<div><b>${v}</b>${a}</div>`).join('');
-    $('ef').innerHTML=[['Amount',`${n} portion${n>1?'s':''} (${fmt(g)} g)`],['1 portion',`${fmt(port)} g, ${fmt(per.kcal*port/100)} kcal`],['100 g',`${fmt(per.kcal)} kcal`],['Share of daily limit',lim?`${r0(kc/lim*100)}% of ${fmt(lim)} kcal`:'']].filter(x=>x[1]).map(([a,v])=>`<div><dt>${a}</dt><dd>${v}</dd></div>`).join('')};
+    $('ef').innerHTML=[['Amount',`${n} portion${n>1?'s':''} (${fmt(g)} g)`],['1 portion',`${fmt(port)} g, ${fmt(per.kcal*port/100)} kcal`],['100 g',`${fmt(per.kcal)} kcal`],['Share of daily limit',lim?`${r0(kc/lim*100)}% of ${fmt(lim)} kcal`:''],['Logged on',`${tier?`<span class="tier">${tier[0]}</span> · `:''}${days} day${days>1?'s':''}${next?`<br><span class="mute" style="font-weight:400">${next[1]-days} more to ${next[0]}</span>`:''}`]].filter(x=>x[1]).map(([a,v])=>`<div><dt>${a}</dt><dd>${v}</dd></div>`).join('')};
   upd();bindAmount(port,upd);
   $('es').onclick=()=>{const g=+$('lg').value;if(!(g>0)){toast('Enter the portions or grams');return}if(!need())return;
     en.meal=$('em').value;if(g!==en.g)setGrams(cur,en.id,g);saveDay(cur);closeSheet();render();toast('Saved')};
