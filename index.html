@@ -748,6 +748,51 @@ const r0 = n => Math.round(n||0), r1 = n => Math.round((n||0)*10)/10;
 const fmt = n => r0(n).toLocaleString('en-GB');
 const $ = id => document.getElementById(id);
 const uidGen = () => Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+// Ready-made foods that are the same dish as a recipe. Search offers only the recipe; the food stays for
+// entries already logged and as an ingredient, and both count as one food.
+const SAME = {
+  "Kyopolou – eggplant spread (кьопоолу)":"Kyopolou (кьопоолу)",
+  "Kebapche, grilled (кебапче)":"Kebapcheta – grilled mince rolls (кебапчета)",
+  "Kyufte, grilled (кюфте)":"Kyufteta – fried meatballs (кюфтета)",
+  "Banitsa with sirene (баница)":"Banitsa with sirene (баница)",
+  "Tikvenik – pumpkin banitsa (тиквеник)":"Tikvenik – pumpkin banitsa (тиквеник)",
+  "Mekitsa (мекица)":"Mekitsi, homemade (мекици)",
+  "Tutmanik (тутманик)":"Tutmanik with sirene, homemade (тутманик)",
+  "Princesa – toast with mince (принцеса)":"Printsesi with mince – toasted open sandwiches (принцеси)",
+  "Shopska salata (шопска салата)":"Shopska salata (шопска салата)",
+  "Snezhanka salad (снежанка)":"Snezhanka (снежанка)",
+  "Tarator – cold yogurt soup (таратор)":"Tarator (таратор)",
+  "Bob chorba – bean soup (боб чорба)":"Bob chorba (боб чорба)",
+  "Shkembe chorba (шкембе чорба)":"Shkembe chorba – tripe soup (шкембе чорба)",
+  "Supa topcheta – meatball soup (супа топчета)":"Supa topcheta (супа топчета)",
+  "Pileshka supa – chicken soup (пилешка супа)":"Pileshka supa – chicken noodle soup (пилешка супа)",
+  "Kavarma (каварма)":"Kavarma (каварма)",
+  "Musaka (мусака)":"Musaka (мусака)",
+  "Sarmi – stuffed vine leaves (сарми)":"Lozovi sarmi – stuffed vine leaves (лозови сарми)",
+  "Gyuvech – meat & vegetable stew (гювеч)":"Gyuvech with pork (гювеч)",
+  "Palneni chushki – stuffed peppers (пълнени чушки)":"Palneni chushki (пълнени чушки)",
+  "Mish-mash (миш-маш)":"Mish-mash (миш-маш)",
+  "Pile s oriz – chicken with rice (пиле с ориз)":"Pile s oriz (пиле с ориз)",
+  "Kozunak (козунак)":"Kozunak, homemade (козунак)",
+  "Baklava (баклава)":"Homemade walnut baklava (инжир баклава)",
+  "Spaghetti carbonara":"Spaghetti carbonara",
+  "Lasagne":"Lasagne bolognese",
+  "Ratatouille":"Ratatouille, homemade",
+  "Tortilla española":"Spanish tortilla with onion",
+  "Ramen, tonkotsu":"Tonkotsu ramen – pork bone broth",
+  "Gyoza, pan-fried":"Gyoza, homemade",
+  "Korean fried chicken":"Korean fried chicken in spicy sauce",
+  "Pad thai":"Pad thai with shrimp",
+  "Egg fried rice":"Egg fried rice",
+  "Sweet and sour pork":"Sweet and sour pork, homemade",
+  "Miso soup":"Miso soup with tofu and wakame",
+  "Tom yum soup with shrimp":"Tom yum goong – hot and sour shrimp soup"
+};
+const sameId=Object.fromEntries(Object.entries(SAME).map(([f,r])=>['f-'+slug(f),'r-'+slug(r)]));
+const standsFor={}; // recipe id -> the ready-made foods it replaces
+for(const f of FOODS)if(sameId[f.id])(standsFor[sameId[f.id]]||=[]).push(f);
+const dishId=id=>sameId[id]||id;
+const alias=x=>(standsFor[x.id]||[]).map(f=>f.name).join(' ');
 function foodById(id){return FOODS.find(x=>x.id===id)||S.myFoods.find(x=>x.id===id)||RECIPES.find(x=>x.id===id)}
 function allItems(){return [...S.myFoods.map(x=>({...x,mine:true})),...RECIPES,...FOODS]}
 function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2400)}
@@ -836,14 +881,14 @@ function renderToday(){
 // A region may name its cuisine too: 'Asian · Korean'
 const REGIONS=['Bulgarian','Asian'], inRegion=(x,r)=>(x.region||'').split(' · ')[0]===r;
 const CATS=['All','Bulgarian','Asian','European','Recipes','My foods','Fruit','Vegetables','Grains','Dairy & eggs','Meat & fish','Legumes & tofu','Nuts & seeds','Oils & sauces','Fast food','Snacks & sweets','Drinks'];
-function recent(){const seen=new Map();Object.keys(S.days).sort().reverse().forEach(d=>S.days[d].entries.slice().reverse().forEach(e=>{if(!seen.has(e.fid)){const it=foodById(e.fid);if(it)seen.set(e.fid,{it,g:e.g})}}));return [...seen.values()].slice(0,12)}
+function recent(){const seen=new Map();Object.keys(S.days).sort().reverse().forEach(d=>S.days[d].entries.slice().reverse().forEach(e=>{const id=dishId(e.fid);if(!seen.has(id)){const it=foodById(id);if(it)seen.set(id,{it,g:e.g})}}));return [...seen.values()].slice(0,12)}
 function norm(s){return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')}
-function searchItems(q,cat){
-  let items=allItems();
-  if(cat==='Recipes')items=RECIPES;else if(cat==='My foods')items=S.myFoods.map(x=>({...x,mine:true}));else if(REGIONS.includes(cat))items=items.filter(x=>x.cat===cat||inRegion(x,cat));else if(cat!=='All')items=items.filter(x=>x.cat===cat);
+function searchItems(q,cat,ingredients){
+  let items=ingredients?[...S.myFoods,...FOODS]:allItems().filter(x=>!sameId[x.id]);
+  if(cat==='Recipes')items=RECIPES;else if(cat==='My foods')items=S.myFoods.map(x=>({...x,mine:true}));else if(REGIONS.includes(cat))items=items.filter(x=>x.cat===cat||inRegion(x,cat));else if(cat!=='All')items=items.filter(x=>x.cat===cat||standsFor[x.id]?.some(f=>f.cat===cat));
   q=norm(q.trim()); if(!q)return items;
   const words=q.split(/\s+/);
-  return items.map(x=>{const n=norm(x.name+' '+(x.rcat||x.type||'')+' '+x.cat+' '+(x.region||''));if(!words.every(w=>n.includes(w)))return null;return [x,(norm(x.name).startsWith(words[0])?0:1)+(x.recipe?0.5:0)]}).filter(Boolean).sort((a,b)=>a[1]-b[1]).map(a=>a[0]);
+  return items.map(x=>{const n=norm(x.name+' '+alias(x)+' '+(x.rcat||x.type||'')+' '+x.cat+' '+(x.region||''));if(!words.every(w=>n.includes(w)))return null;return [x,(norm(x.name).startsWith(words[0])?0:1)+(x.recipe?0.5:0)]}).filter(Boolean).sort((a,b)=>a[1]-b[1]).map(a=>a[0]);
 }
 function itemRow(x,g){const sub=x.recipe?`${ty(x.rcat)} · <span class="pk ${pc(x.kcal*x.portion/100)}" style="font-size:14px">${fmt(x.kcal*x.portion/100)} kcal</span> per portion (${fmt(x.portion)} g)`:(pg=>`${ty(x.type||'Snack')} · ${esc(x.cat)}${pg?` · <span class="pk ${pc(x.kcal*pg/100)}" style="font-size:14px">${fmt(x.kcal*pg/100)} kcal</span> per ${fmt(pg)} g`:''}`)(g||x.portion);
   return `<button class="item" data-open="${esc(x.id)}"${g?` data-g="${g}"`:''}><div class="n"><div>${esc(x.name)}${x.recipe?'<span class="tag">Recipe</span>':''}${x.mine?'<span class="tag">Mine</span>':''}</div><span class="small mute">${g?'Last time '+fmt(g)+' g · ':''}${sub}</span></div><div class="kc">${fmt(x.kcal)}<small>kcal/100 g</small></div></button>`}
@@ -904,7 +949,7 @@ ${amountFields(port,g0,qs)}
 }
 // Days a food has to be logged on to earn each outline. Several entries on one day count once.
 const TIERS=[['Bronze',10],['Silver',25],['Gold',50],['Diamond',100]];
-const daysLogged=fid=>Object.values(S.days).filter(d=>d.entries.some(e=>e.fid===fid)).length;
+const daysLogged=fid=>Object.values(S.days).filter(d=>d.entries.some(e=>dishId(e.fid)===dishId(fid))).length;
 // Card for something already logged: details, and change or remove it.
 function openEntry(en){
   const item=foodById(en.fid), port=en.portion||item?.portion||100, b=en.g?100/en.g:0, lim=dayLimit(cur);
@@ -1100,7 +1145,7 @@ function renderRecipes(){
   const cats=['All',...REGIONS,...TYPES,'Mine'];
   $('rchips').innerHTML=cats.map(c=>`<button class="chip" data-rc="${c}" aria-pressed="${c===rfilter}">${TYPES.includes(c)?ty(c):c}</button>`).join('');
   const q=norm($('rq').value.trim());
-  const xs=RECIPES.filter(r=>(rfilter==='All'||(rfilter==='Mine'?r.custom:REGIONS.includes(rfilter)?inRegion(r,rfilter):r.rcat===rfilter))&&(!q||norm(r.name+' '+(r.region||'')+' '+r.ingredients.map(([id])=>foodById(id)?.name||'').join(' ')).includes(q)));
+  const xs=RECIPES.filter(r=>(rfilter==='All'||(rfilter==='Mine'?r.custom:REGIONS.includes(rfilter)?inRegion(r,rfilter):r.rcat===rfilter))&&(!q||norm(r.name+' '+alias(r)+' '+(r.region||'')+' '+r.ingredients.map(([id])=>foodById(id)?.name||'').join(' ')).includes(q)));
   $('rlist').innerHTML=xs.length?xs.map(r=>`<button class="item" data-rec="${esc(r.id)}"><div class="n"><div>${esc(r.name)}${r.custom?'<span class="tag">Mine</span>':''}</div><span class="small mute">${ty(r.rcat)} · 1 portion = ${fmt(r.portion)} g · P ${r0(r.p*r.portion/100)} g<br>${makes(r)}</span></div><div class="kc">${pill(r.kcal*r.portion/100)}<small>kcal/portion</small></div></button>`).join(''):'<p class="empty">No recipes found.</p>';
 }
 function openRecipe(r){
@@ -1144,7 +1189,7 @@ function openBuilder(pre){
   };
   drawI();
   $('bs').oninput=drawI;
-  $('bq').oninput=()=>{const q=$('bq').value;$('br').innerHTML=q.trim()?searchItems(q,'All').filter(x=>!x.recipe).slice(0,8).map(x=>`<button class="item" data-bpick="${esc(x.id)}"><div class="n"><div>${esc(x.name)}</div></div><div class="kc">${fmt(x.kcal)}<small>kcal/100 g</small></div></button>`).join(''):'';
+  $('bq').oninput=()=>{const q=$('bq').value;$('br').innerHTML=q.trim()?searchItems(q,'All',true).slice(0,8).map(x=>`<button class="item" data-bpick="${esc(x.id)}"><div class="n"><div>${esc(x.name)}</div></div><div class="kc">${fmt(x.kcal)}<small>kcal/100 g</small></div></button>`).join(''):'';
     $('br').querySelectorAll('[data-bpick]').forEach(b=>b.onclick=()=>{const f=foodById(b.dataset.bpick);B.ingredients.push([f.id,f.portion||100]);$('bq').value='';$('br').innerHTML='';drawI()})};
   $('bsave').onclick=()=>{
     const name=$('bn').value.trim();if(!name||!B.ingredients.length){toast('Add a name and at least one ingredient');return}
