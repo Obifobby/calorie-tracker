@@ -14,8 +14,8 @@ android {
         applicationId 'com.obifobby.calorietracker'
         minSdk 26
         targetSdk 36
-        versionCode 3 // raise by one for every APK you install over an older one
-        versionName '0.2'
+        versionCode 4 // raise by one for every APK you install over an older one
+        versionName '0.3'
     }
     signingConfigs {
         if (keyFile.exists()) release {

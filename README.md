@@ -2,7 +2,7 @@
 
 A daily calorie tracker you can install on your phone. Metric throughout.
 
-- Search ~360 foods and ~145 recipes (many Bulgarian and European), log by the gram or quick-add a number of calories
+- Search ~445 foods and ~300 recipes (many Bulgarian, Asian and European), log by the gram or quick-add a number of calories
 - Daily limit with green / yellow / red colour coding
 - History with averages, days logged and missed, 30-day chart
 - Weight log with a 7-day trend line and a target-weight goal that sets the daily limit
@@ -12,7 +12,12 @@ A daily calorie tracker you can install on your phone. Metric throughout.
 
 Nutrition values are typical averages per 100 g; check packaging for exact numbers.
 
-About half of the recipes are adapted from [Public Domain Recipes](https://github.com/ronaldl29/public-domain-recipes) (Unlicense): converted to grams, shortened, and with some portions resized and seasonings left out of the count.
+**Recipe sources**
+
+- About 85 recipes are adapted from [Public Domain Recipes](https://github.com/ronaldl29/public-domain-recipes) (Unlicense): converted to grams, shortened, some portions resized and most seasonings left out of the count.
+- Ingredient amounts of 7 Bulgarian recipes, marked in the app, come from Kalorika, [Calories and macronutrients of 43 Ukrainian and Bulgarian home dishes](https://github.com/kalorika/ukrainian-bulgarian-dishes-nutrition), version 1.0, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Methods, portions and nutrition values were added or changed here.
+- 28 regional Bulgarian dishes were chosen from the Ministry of Tourism's [National Menu](https://www.tourism.government.bg/sites/tourism.government.bg/files/documents/2021-05/nacionalno_menyu_-_pdf.pdf), which names dishes without amounts. The amounts are typical home versions.
+- The rest are standard home versions of common dishes.
 
 ## Android app (APK)
 
