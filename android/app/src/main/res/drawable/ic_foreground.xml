@@ -1,4 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<inset xmlns:android="http://schemas.android.com/apk/res/android"
-    android:drawable="@drawable/icon_art"
-    android:inset="16.67%" />
+<!-- The art fills the whole 108dp icon canvas; the gauge sits inside the 66dp safe zone. -->
+<bitmap xmlns:android="http://schemas.android.com/apk/res/android"
+    android:src="@drawable/icon_art" />
